@@ -1,0 +1,32 @@
+screen: 1600x1200 -> 0
+PASS window opens and shows the tree
+SHOT Overview
+SHOT Device tree
+PASS status of a working device
+SHOT General
+SHOT Tab Driver
+SHOT Tab Details
+SHOT Tab Events
+SHOT Tab Driver pages
+  not found: Advanced programmable interrupt controller, *
+  cannot select
+SHOT Tab Resources
+SHOT View menu
+PASS DevicesByConnection has rows (41)
+SHOT View DevicesByConnection
+PASS DevicesByContainer has rows (50)
+SHOT View DevicesByContainer
+PASS DevicesByDriver has rows (61)
+SHOT View DevicesByDriver
+PASS DriversByType has rows (23)
+SHOT View DriversByType
+PASS DriversByDevice has rows (48)
+SHOT View DriversByDevice
+PASS ResourcesByType has rows (4)
+SHOT View ResourcesByType
+PASS ResourcesByConnection has rows (4)
+SHOT View ResourcesByConnection
+SHOT Search
+SHOT Search with no match
+PASS app is still running
+FAILS 0
