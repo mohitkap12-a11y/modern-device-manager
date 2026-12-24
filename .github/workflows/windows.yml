@@ -3,8 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       script: { description: "Script in tests/AppRun, without .ps1", default: all }
+      keep_app: { description: "Keep the exe on the run-output branch", type: boolean, default: false }
 permissions:
-  contents: read
+  contents: write # only for the run-output branch, which holds the last run's pictures and log
 jobs:
   run:
     runs-on: windows-latest
@@ -14,17 +15,25 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
       - name: Engine checks
-        run: dotnet run --project tests/EngineCheck -c Release
+        run: |
+          New-Item -ItemType Directory -Force artifacts/shots | Out-Null
+          dotnet run --project tests/EngineCheck -c Release *>&1 | Tee-Object artifacts/shots/engine.txt
+          exit $LASTEXITCODE
       - name: Build one exe
-        run: dotnet publish src/ModernDeviceManager -c Release -r win-x64 -p:PublishSingleFile=true -o artifacts/app
-      - run: Get-ChildItem artifacts/app -Recurse | Format-Table Length, FullName -AutoSize | Out-String -Width 200
+        run: dotnet publish src/ModernDeviceManager -c Release -r win-x64 -p:PublishSingleFile=true -o artifacts/app *>&1 | Tee-Object artifacts/shots/build.txt; exit $LASTEXITCODE
       - name: Run the app
         run: |
           try { Set-DisplayResolution -Width 1600 -Height 1000 -Force } catch { "display: $_" }
-          & "tests/AppRun/${{ inputs.script }}.ps1" -Exe (Resolve-Path artifacts/app/ModernDeviceManager.exe).Path -Out "$PWD/artifacts/shots"
-      - uses: actions/upload-artifact@v4
+          New-Item -ItemType Directory -Force artifacts/shots | Out-Null
+          Get-ChildItem artifacts/app -Recurse | ForEach-Object { "$($_.Length) $($_.Name)" } | Tee-Object artifacts/shots/files.txt
+          & "tests/AppRun/${{ inputs.script }}.ps1" -Exe (Resolve-Path artifacts/app/ModernDeviceManager.exe).Path -Out "$PWD/artifacts/shots" *>&1 | Tee-Object artifacts/shots/log.txt
+          exit $LASTEXITCODE
+      - name: Keep the pictures and log on the run-output branch
         if: always()
-        with: { name: shots, path: artifacts/shots }
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: app, path: artifacts/app, compression-level: 0 }
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/o" && cd "$RUNNER_TEMP/o" && git init -q -b run-output
+          cp -r "$GITHUB_WORKSPACE/artifacts/shots/." . || true
+          if [ "${{ inputs.keep_app }}" = "true" ]; then cp -r "$GITHUB_WORKSPACE/artifacts/app" . ; fi
+          git add -A && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Output of run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" run-output
