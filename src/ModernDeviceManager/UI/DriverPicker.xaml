@@ -1,0 +1,27 @@
+<UserControl x:Class="ModernDeviceManager.UI.DriverPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:ModernDeviceManager.Core"
+             xmlns:ui="using:ModernDeviceManager.UI">
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <AutoSuggestBox x:Name="Filter" PlaceholderText="Find a manufacturer or model" QueryIcon="Find" TextChanged="OnFilter" AutomationProperties.Name="Find a driver" />
+            <Button x:Name="DiskButton" Grid.Column="1" Content="Have disk…" Click="OnDisk" ToolTipService.ToolTip="Choose an INF file from a folder or drive" />
+        </Grid>
+        <ListView x:Name="List" Grid.Row="1" SelectionMode="Single" SelectionChanged="OnSelection" AutomationProperties.Name="Drivers" AutomationProperties.AutomationId="DriverList">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="core:DriverChoice">
+                    <StackPanel Padding="0,8">
+                        <TextBlock Text="{x:Bind Description}" TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind ui:DriverPicker.Sub((core:DriverChoice))}" Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <ProgressRing x:Name="Ring" Grid.Row="1" IsActive="False" AutomationProperties.Name="Loading drivers" />
+        <TextBlock x:Name="Empty" Grid.Row="1" Style="{StaticResource QuietTextStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="No drivers found." Visibility="Collapsed" />
+        <CheckBox x:Name="CompatibleBox" Grid.Row="2" Content="Show compatible hardware" IsChecked="True" Click="OnCompatible" />
+    </Grid>
+</UserControl>

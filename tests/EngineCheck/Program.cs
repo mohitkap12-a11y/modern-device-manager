@@ -10,7 +10,7 @@ unsafe
     T("SP_INF_SIGNER_INFO_V2_W 1568", sizeof(SP_INF_SIGNER_INFO) == 1568, sizeof(SP_INF_SIGNER_INFO)); T("PROPSHEETHEADERW 96", sizeof(PROPSHEETHEADER) == 96, sizeof(PROPSHEETHEADER));
     T("MEM_DES 32", sizeof(MEM_DES) == 32, sizeof(MEM_DES)); T("IO_DES 28", sizeof(IO_DES) == 28, sizeof(IO_DES)); T("DMA_DES 16", sizeof(DMA_DES) == 16); T("IRQ_DES_64 24", sizeof(IRQ_DES) == 24, sizeof(IRQ_DES)); T("BUSNUMBER_DES 20", sizeof(BUS_DES) == 20);
     T("DEVPROPERTY 48", sizeof(DEVPROPERTY) == 48, sizeof(DEVPROPERTY)); T("DEVPROPKEY 20", sizeof(DEVPROPKEY) == 20); T("SP_CLASSIMAGELIST_DATA 24", sizeof(SP_CLASSIMAGELIST_DATA) == 24); T("SP_PROPSHEETPAGE_REQUEST 24", sizeof(SP_PROPSHEETPAGE_REQUEST) == 24);
-    var irq = new IRQ_DES { Flags = 1, Num = unchecked((uint)-2) }; T("IRQ text", Resources.Parse(4, (byte*)&irq, 24)?.TreeText == "(PCI) 0xFFFFFFFE (-2)", Resources.Parse(4, (byte*)&irq, 24)?.TreeText);
+    var irq = new IRQ_DES { Flags = 1, Num = unchecked((uint)-2) }; T("IRQ text", ResourceReader.Parse(4, (byte*)&irq, 24)?.TreeText == "(PCI) 0xFFFFFFFE (-2)", ResourceReader.Parse(4, (byte*)&irq, 24)?.TreeText);
 }
 Guid disk = Guid.NewGuid(), sys = Guid.NewGuid(), c1 = Guid.NewGuid();
 Device D(string id, string name, Guid cls, string cn, string? parent, uint prob = 0, bool present = true, bool hid = false, string? inf = null, Guid? cont = null) => new() { DevInst = 0, Id = id, Name = name, ClassGuid = cls, ClassName = cn, ParentId = parent, Problem = present ? prob : 45, Present = present, Hidden = hid, Inf = inf, Container = cont ?? Views.ThisComputer, Status = DN_DISABLEABLE };
@@ -29,19 +29,20 @@ List<Resource> R(Device d) => d.Id switch { "PCI\\0" => [new(ResKind.Memory, 0x1
 T("resources by connection", Dump(Views.Build(ViewMode.ResourcesByConnection, fake, false, "PC", resources: R)).Contains(" Memory\n  [0000000000001000 - 0000000000008FFF]  Root complex\n   [0000000000002000 - 0000000000002FFF]  NVMe\n"), Dump(Views.Build(ViewMode.ResourcesByConnection, fake, false, "PC", resources: R)));
 T("resources by type is flat", Dump(Views.Build(ViewMode.ResourcesByType, fake, false, "PC", resources: R)).Contains(" Memory\n  [0000000000001000 - 0000000000008FFF]  Root complex\n  [0000000000002000"));
 T("keys unique", Enum.GetValues<ViewMode>().All(m => { var w = Views.Build(m, fake, true, "PC", () => pk, R, _ => null, cnm).Walk().Select(x => x.Key).ToList(); return w.Distinct().Count() == w.Count; }));
+var hit = Search.Filter(Views.Build(ViewMode.DevicesByType, fake, false, "PC"), "ven_9", d => d.Name == "NVMe" ? ["PCI\\VEN_99"] : []); T("search by hardware id", Dump(hit) == "PC\n Disk drives\n  NVMe\n", Dump(hit)); T("search without a match", Search.Filter(hit, "zzz", _ => []).Children.Count == 0);
 T("string list", new PropValue(0x2012, System.Text.Encoding.Unicode.GetBytes("a\0b\0\0")).Lines(Keys.HardwareIds).SequenceEqual(["a", "b"])); T("bool", new PropValue(0x11, [0xFF]).Lines(default)[0] == "TRUE");
 T("capabilities", new PropValue(7, [0x84, 0, 0, 0]).Lines(Keys.Capabilities).SequenceEqual(["00000084", "CM_DEVCAP_REMOVABLE", "CM_DEVCAP_SURPRISEREMOVALOK"])); T("event query is XML", System.Xml.Linq.XDocument.Parse(Events.Query("PCI\\VEN_1&DEV_2\\3")) != null);
 Console.WriteLine($"-- machine ({Environment.OSVersion}), admin {Devices.IsAdmin}");
 void Step(string n, Func<string> f) { try { Console.WriteLine($"OK   {n}: {f()}"); } catch (Exception e) { Console.WriteLine($"ERR  {n}: {e.GetType().Name} {e.Message}"); if (e is not DeviceException) Console.WriteLine(e.StackTrace); } }
 var all = new List<Device>();
 Step("list", () => { all = Devices.List(); return $"{all.Count} devices, {all.Count(d => d.Present)} present"; });
-foreach (var m in Enum.GetValues<ViewMode>()) Step(Views.Name(m), () => { var r = Views.Build(m, all, true, Environment.MachineName, () => Drivers.Packages(all.Select(d => d.Inf!).Where(x => x != null), false), d => Resources.Of(d).List, Props.ContainerName); return $"{r.Children.Count} groups, {r.Walk().Count()} rows"; });
+foreach (var m in Enum.GetValues<ViewMode>()) Step(Views.Name(m), () => { var r = Views.Build(m, all, true, Environment.MachineName, () => Drivers.Packages(all.Select(d => d.Inf!).Where(x => x != null), false), d => ResourceReader.Of(d).List, Props.ContainerName); return $"{r.Children.Count} groups, {r.Walk().Count()} rows"; });
 if (args.Contains("-v")) { Console.WriteLine(Dump(Views.Build(ViewMode.DevicesByType, all, true, Environment.MachineName))); Console.WriteLine(Dump(Views.Build(ViewMode.DevicesByConnection, all, true, Environment.MachineName))); }
 Step("classes", () => Devices.Classes().Count.ToString());
-foreach (var d in all.Take(args.Contains("-v") ? 6 : 2))
+foreach (var d in all.Where(d => d.Present).OrderByDescending(d => d.Problem != 0).ThenBy(d => d.Inf == null).Take(args.Contains("-v") ? 7 : 2))
 {
     Step($"properties of {d.Name}", () => string.Join("; ", Props.All(d.DevInst).Take(8).Select(p => $"{p.Name}={string.Join('|', p.Value.Lines(p.Key))}"))); Step("status", () => Devices.StatusText(d));
-    Step("resources", () => string.Join("; ", Resources.Of(d).List.Select(r => r.TreeText))); Step("files", () => string.Join("; ", Drivers.Files(d).Select(f => f.Path))); Step("choices", () => Drivers.Choices(d.Id, true).Count.ToString()); Step("signer", () => Drivers.Signer(d.Inf));
+    Step("resources", () => string.Join("; ", ResourceReader.Of(d).List.Select(r => r.TreeText))); Step("files", () => string.Join("; ", Drivers.Files(d).Select(f => f.Path))); Step("choices", () => string.Join("; ", Drivers.Choices(d.Id, true).Select(c => $"{c.Text} {c.Provider} {c.InfPath} installed={c.Installed} signed={c.Signed}"))); Step("signer", () => Drivers.Signer(d.Inf));
     Step("events", () => Events.Of(d).Count.ToString()); Step("power", () => { var p = PowerSettings.Read(d.Id); return $"{p.AllowOff} {p.Wake} {p.MagicOnly}"; });
 }
 Console.WriteLine($"{fails} failed"); return fails;

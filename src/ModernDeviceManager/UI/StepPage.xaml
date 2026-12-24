@@ -1,0 +1,19 @@
+<UserControl x:Class="ModernDeviceManager.UI.StepPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <TitleBar x:Name="Bar" x:FieldModifier="public" />
+        <StackPanel Grid.Row="1" Padding="24,8,24,16" Spacing="4">
+            <TextBlock x:Name="Heading" x:FieldModifier="public" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" AutomationProperties.AutomationId="StepHeading" />
+            <TextBlock x:Name="Note" x:FieldModifier="public" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+        <ContentPresenter x:Name="Body" x:FieldModifier="public" Grid.Row="2" Margin="24,0" />
+        <Grid Grid.Row="3" Padding="24,16" ColumnSpacing="8" Background="{ThemeResource LayerFillColorDefaultBrush}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <Button x:Name="Back" x:FieldModifier="public" Content="Back" MinWidth="104" />
+            <Button x:Name="Next" x:FieldModifier="public" Grid.Column="2" Style="{StaticResource AccentButtonStyle}" MinWidth="104" AutomationProperties.AutomationId="StepNext" />
+            <Button x:Name="Cancel" x:FieldModifier="public" Grid.Column="3" Content="Cancel" MinWidth="104" />
+        </Grid>
+    </Grid>
+</UserControl>

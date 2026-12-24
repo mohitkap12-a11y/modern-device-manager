@@ -12,6 +12,7 @@ public sealed class Item
     public Guid IconClass; public string? Glyph;
     public List<Item> Children { get; } = [];
     public bool Expand, Dim; public Badge Badge;
+    public override string ToString() => Text;
     public IEnumerable<Item> Walk() => Children.SelectMany(c => c.Walk()).Prepend(this);
 }
 
@@ -143,5 +144,24 @@ public static class Views
             }
             root.Children.Add(f);
         }
+    }
+}
+
+public static class Search
+{
+    /// <summary>Keeps the rows that match, with the groups above them and everything under them, all opened.</summary>
+    public static Item Filter(Item root, string text, Func<Device, IEnumerable<string>> more)
+    {
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries); if (words.Length == 0) return root;
+        bool Has(string s) => words.All(w => s.Contains(w, StringComparison.CurrentCultureIgnoreCase));
+        bool Match(Item i) => Has(i.Text) || i.Device is { } d && (Has(d.Id) || Has(d.ClassName) || (d.Inf != null && Has(d.Inf)) || more(d).Any(Has));
+        Item? Keep(Item i)
+        {
+            var self = !i.IsRoot && Match(i); var kids = self ? i.Children : [.. i.Children.Select(Keep).OfType<Item>()];
+            if (!self && kids.Count == 0 && !i.IsRoot) return null;
+            var c = new Item { Key = i.Key, Text = i.Text, Device = i.Device, Driver = i.Driver, Class = i.Class, IsRoot = i.IsRoot, IsFolder = i.IsFolder, IconClass = i.IconClass, Glyph = i.Glyph, Dim = i.Dim, Badge = i.Badge, Expand = true };
+            c.Children.AddRange(kids); return c;
+        }
+        return Keep(root)!;
     }
 }

@@ -19,7 +19,7 @@ public sealed record Resource(ResKind Kind, ulong Start, ulong End, bool Shared,
     public bool Contains(Resource o) => Kind == o.Kind && Start <= o.Start && o.End <= End && (End - Start) > (o.End - o.Start);
 }
 
-public static unsafe class Resources
+public static unsafe class ResourceReader
 {
     /// <summary>What the device is using now, or what the firmware or a forced setting gives it when it is not running.</summary>
     public static (List<Resource> List, bool Allocated) Of(Device d)

@@ -36,7 +36,8 @@ public static unsafe class Devices
             for (uint i = 0; SetupDiEnumDeviceInfo(set, i, ref d); i++) if (Read(d.DevInst, d.ClassGuid, classes) is { } dev) list.Add(dev);
         }
         finally { SetupDiDestroyDeviceInfoList(set); }
-        // SetupAPI leaves out the root of the tree, which the by-connection view needs.
+        // The invisible root of the tree is not a device.
+        list.RemoveAll(x => x.Id.StartsWith(@"HTREE\", StringComparison.OrdinalIgnoreCase));
         return list;
     }
 

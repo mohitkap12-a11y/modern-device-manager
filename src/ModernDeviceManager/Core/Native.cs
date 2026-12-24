@@ -16,7 +16,7 @@ public static unsafe class Native
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
     public struct SP_DEVINFO_DATA { public uint cbSize; public Guid ClassGuid; public uint DevInst; public nint Reserved; }
 
-    [StructLayout(LayoutKind.Sequential, Pack = 8)]
+    [StructLayout(LayoutKind.Sequential, Pack = 8, CharSet = CharSet.Unicode)]
     public struct SP_DEVINSTALL_PARAMS
     {
         public uint cbSize, Flags, FlagsEx; public nint hwndParent, InstallMsgHandler, InstallMsgHandlerContext, FileQueue, ClassInstallReserved;
@@ -26,7 +26,7 @@ public static unsafe class Native
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
     public struct SP_PROPCHANGE_PARAMS { public uint cbSize, InstallFunction, StateChange, Scope, HwProfile; }
 
-    [StructLayout(LayoutKind.Sequential, Pack = 8)]
+    [StructLayout(LayoutKind.Sequential, Pack = 8, CharSet = CharSet.Unicode)]
     public struct SP_DRVINFO_DATA
     {
         public uint cbSize, DriverType; public nint Reserved;
@@ -34,7 +34,7 @@ public static unsafe class Native
         public System.Runtime.InteropServices.ComTypes.FILETIME DriverDate; public ulong DriverVersion;
     }
 
-    [StructLayout(LayoutKind.Sequential, Pack = 8)]
+    [StructLayout(LayoutKind.Sequential, Pack = 8, CharSet = CharSet.Unicode)]
     public struct SP_DRVINFO_DETAIL_DATA
     {
         public uint cbSize; public System.Runtime.InteropServices.ComTypes.FILETIME InfDate; public uint CompatIDsOffset, CompatIDsLength; public nint Reserved;
@@ -44,7 +44,7 @@ public static unsafe class Native
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
     public struct SP_DRVINSTALL_PARAMS { public uint cbSize, Rank, Flags; public nint PrivateData; public uint Reserved; }
 
-    [StructLayout(LayoutKind.Sequential, Pack = 8)]
+    [StructLayout(LayoutKind.Sequential, Pack = 8, CharSet = CharSet.Unicode)]
     public struct SP_INF_SIGNER_INFO { public uint cbSize; public fixed char CatalogFile[260]; public fixed char DigitalSigner[260]; public fixed char DigitalSignerVersion[260]; public uint SignerScore; }
 
     [StructLayout(LayoutKind.Sequential, Pack = 8)]

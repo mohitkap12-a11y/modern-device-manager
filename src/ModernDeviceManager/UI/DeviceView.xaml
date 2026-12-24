@@ -1,0 +1,149 @@
+<UserControl x:Class="ModernDeviceManager.UI.DeviceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="using:ModernDeviceManager.Core"
+             xmlns:ui="using:ModernDeviceManager.UI">
+    <UserControl.Resources>
+        <DataTemplate x:Key="RowTemplate" x:DataType="ui:Row">
+            <Grid ColumnSpacing="16" Padding="0,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="150" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Label}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Value}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <Grid ColumnSpacing="16" Padding="4,4,4,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <Image x:Name="DeviceIcon" Width="40" Height="40" AutomationProperties.AccessibilityView="Raw" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Name="NameText" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1" AutomationProperties.AutomationId="DeviceName" />
+                <TextBlock x:Name="SubText" Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+        <SelectorBar x:Name="Tabs" Grid.Row="1" SelectionChanged="OnTab" AutomationProperties.Name="Device properties" AutomationProperties.AutomationId="DeviceTabs">
+            <SelectorBarItem x:Name="GeneralTab" Text="General" />
+            <SelectorBarItem x:Name="DriverTab" Text="Driver" />
+            <SelectorBarItem x:Name="DetailsTab" Text="Details" />
+            <SelectorBarItem x:Name="EventsTab" Text="Events" />
+            <SelectorBarItem x:Name="ResourcesTab" Text="Resources" />
+            <SelectorBarItem x:Name="PowerTab" Text="Power" />
+            <SelectorBarItem x:Name="MoreTab" Text="Driver pages" />
+        </SelectorBar>
+        <Grid Grid.Row="2">
+            <ScrollViewer x:Name="GeneralPage">
+                <StackPanel Spacing="12" Padding="4,4,16,16">
+                    <InfoBar x:Name="StatusBar" IsOpen="True" IsClosable="False" AutomationProperties.AutomationId="DeviceStatus">
+                        <InfoBar.ActionButton><Button x:Name="FixButton" Click="OnFix" /></InfoBar.ActionButton>
+                    </InfoBar>
+                    <Border Style="{StaticResource CardStyle}"><ItemsControl x:Name="GeneralRows" ItemTemplate="{StaticResource RowTemplate}" /></Border>
+                </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer x:Name="DriverPage" Visibility="Collapsed">
+                <StackPanel Spacing="12" Padding="4,4,16,16">
+                    <Border Style="{StaticResource CardStyle}"><ItemsControl x:Name="DriverRows" ItemTemplate="{StaticResource RowTemplate}" /></Border>
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel Spacing="4">
+                            <Grid ColumnSpacing="16" Padding="0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center"><TextBlock Text="Update driver" /><TextBlock Text="Search for a newer driver, or choose one yourself." Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap" /></StackPanel>
+                                <Button x:Name="UpdateButton" Grid.Column="1" Content="Update" MinWidth="104" Click="OnUpdate" AutomationProperties.Name="Update driver" />
+                            </Grid>
+                            <Grid ColumnSpacing="16" Padding="0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center"><TextBlock Text="Roll back driver" /><TextBlock Text="If the device fails after an update, go back to the driver it had before." Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap" /></StackPanel>
+                                <Button x:Name="RollbackButton" Grid.Column="1" Content="Roll back" MinWidth="104" Click="OnRollback" AutomationProperties.Name="Roll back driver" />
+                            </Grid>
+                            <Grid x:Name="ToggleRow" ColumnSpacing="16" Padding="0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center"><TextBlock x:Name="ToggleTitle" /><TextBlock x:Name="ToggleSub" Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap" /></StackPanel>
+                                <Button x:Name="ToggleButton" Grid.Column="1" MinWidth="104" Click="OnToggle" />
+                            </Grid>
+                            <Grid ColumnSpacing="16" Padding="0,4">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center"><TextBlock Text="Uninstall device" /><TextBlock Text="Remove the device from this computer. You can choose to remove its driver too." Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap" /></StackPanel>
+                                <Button x:Name="UninstallButton" Grid.Column="1" Content="Uninstall" MinWidth="104" Click="OnUninstall" AutomationProperties.Name="Uninstall device" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="FilesTitle" Text="Driver files" Style="{StaticResource SectionTextStyle}" />
+                    <ProgressRing x:Name="DriverRing" IsActive="False" HorizontalAlignment="Left" AutomationProperties.Name="Loading driver files" />
+                    <TextBlock x:Name="NoFiles" Style="{StaticResource QuietTextStyle}" Text="No driver files are required or have been loaded for this device." TextWrapping="Wrap" Visibility="Collapsed" />
+                    <ItemsControl x:Name="FileList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:DriverFile">
+                                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,4">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{x:Bind Path}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                        <TextBlock Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap"><Run Text="{x:Bind Provider}" /><Run Text="  ·  " /><Run Text="{x:Bind Version}" /></TextBlock>
+                                        <TextBlock Style="{StaticResource QuietTextStyle}" Text="{x:Bind Copyright}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+            <Grid x:Name="DetailsPage" RowSpacing="8" Padding="4,4,4,0" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <AutoSuggestBox x:Name="PropertyFilter" PlaceholderText="Find a property or value" QueryIcon="Find" TextChanged="OnFilter" AutomationProperties.Name="Find a property" />
+                    <Button x:Name="CopyButton" Grid.Column="1" Content="Copy all" Click="OnCopy" ToolTipService.ToolTip="Copies the selected rows, or all of them (Ctrl+C)">
+                        <Button.KeyboardAccelerators><KeyboardAccelerator Key="C" Modifiers="Control" /></Button.KeyboardAccelerators>
+                    </Button>
+                </Grid>
+                <ListView x:Name="PropertyList" Grid.Row="1" SelectionMode="Extended" SelectionChanged="OnPropertySelection" AutomationProperties.Name="Properties" AutomationProperties.AutomationId="PropertyList">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="ui:Row">
+                            <Grid ColumnSpacing="16" Padding="0,8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="180" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind Label}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind Value}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+            <Grid x:Name="EventsPage" RowSpacing="8" Padding="4,4,4,0" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                <Button Content="View all events in Event Viewer" Click="OnAllEvents" />
+                <ProgressRing x:Name="EventsRing" Grid.Row="1" IsActive="False" AutomationProperties.Name="Loading events" />
+                <TextBlock x:Name="NoEvents" Grid.Row="1" Text="Windows has no events recorded for this device." Style="{StaticResource QuietTextStyle}" Visibility="Collapsed" />
+                <ListView x:Name="EventList" Grid.Row="1" SelectionMode="Single" AutomationProperties.Name="Events">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="core:DeviceEvent">
+                            <StackPanel Padding="0,8" Spacing="2">
+                                <TextBlock><Run Text="{x:Bind Title}" FontWeight="SemiBold" /><Run Text="   " /><Run Text="{x:Bind ui:DeviceView.When(Time)}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /></TextBlock>
+                                <TextBlock Text="{x:Bind Text}" Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+            <ScrollViewer x:Name="ResourcesPage" Visibility="Collapsed">
+                <StackPanel Spacing="12" Padding="4,4,16,16">
+                    <TextBlock x:Name="ResourceNote" TextWrapping="Wrap" />
+                    <Border Style="{StaticResource CardStyle}"><ItemsControl x:Name="ResourceRows" ItemTemplate="{StaticResource RowTemplate}" /></Border>
+                    <InfoBar x:Name="ConflictBar" IsOpen="True" IsClosable="False" />
+                    <Button x:Name="ResourceButton" Content="Change settings" Click="OnResourcePage" />
+                    <TextBlock Style="{StaticResource QuietTextStyle}" TextWrapping="Wrap" Text="Opens Windows' own resource page. Windows sets these by itself and allows changes only on a few older devices." />
+                </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer x:Name="PowerPage" Visibility="Collapsed">
+                <StackPanel Spacing="12" Padding="4,4,16,16">
+                    <ToggleSwitch x:Name="OffSwitch" Header="Allow the computer to turn off this device to save power" Toggled="OnPower" />
+                    <ToggleSwitch x:Name="WakeSwitch" Header="Allow this device to wake the computer" Toggled="OnPower" />
+                    <ToggleSwitch x:Name="MagicSwitch" Header="Only allow a magic packet to wake the computer" Toggled="OnPower" />
+                </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer x:Name="MorePage" Visibility="Collapsed">
+                <StackPanel Spacing="12" Padding="4,4,16,16">
+                    <TextBlock TextWrapping="Wrap" Text="Some drivers bring their own settings, such as Advanced, Port Settings, Policies or Volumes. Those pages belong to the driver and open in a classic Windows window." />
+                    <Button Content="Open driver pages" Click="OnDriverPages" AutomationProperties.AutomationId="DriverPages" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>
