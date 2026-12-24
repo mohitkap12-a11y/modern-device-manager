@@ -1,0 +1,66 @@
+PASS SP_DEVINFO_DATA 32
+PASS SP_DEVINSTALL_PARAMS_W 584
+PASS SP_PROPCHANGE_PARAMS 20
+PASS SP_DRVINFO_DATA_V2_W 1568
+PASS SP_DRVINFO_DETAIL_DATA_W 1584
+PASS SP_DRVINSTALL_PARAMS 32
+PASS SP_INF_SIGNER_INFO_V2_W 1568
+PASS PROPSHEETHEADERW 96
+PASS MEM_DES 32
+PASS IO_DES 28
+PASS DMA_DES 16
+PASS IRQ_DES_64 24
+PASS BUSNUMBER_DES 20
+PASS DEVPROPERTY 48
+PASS DEVPROPKEY 20
+PASS SP_CLASSIMAGELIST_DATA 24
+PASS SP_PROPSHEETPAGE_REQUEST 24
+PASS IRQ text
+PASS by type
+PASS problem group open, others shut
+PASS by type + hidden
+PASS by connection keeps hidden bridge
+PASS by container
+PASS by driver
+PASS drivers by type
+PASS drivers by device
+PASS resources by connection
+PASS resources by type is flat
+PASS keys unique
+PASS search by hardware id
+PASS search without a match
+PASS string list
+PASS bool
+PASS capabilities
+PASS event query is XML
+-- machine (Microsoft Windows NT 10.0.26100.0), admin True
+OK   list: 90 devices, 61 present
+OK   Devices by type: 19 groups, 110 rows
+OK   Devices by connection: 23 groups, 91 rows
+OK   Devices by container: 4 groups, 95 rows
+OK   Devices by driver: 60 groups, 149 rows
+OK   Drivers by type: 22 groups, 83 rows
+OK   Drivers by device: 88 groups, 177 rows
+OK   Resources by type: 3 groups, 427 rows
+OK   Resources by connection: 3 groups, 427 rows
+OK   classes: 87
+OK   properties of Unknown device: Address=C4E5E7D1; Base container Id={00000000-0000-0000-ffff-ffffffffffff}; Bus number=00000000; Bus type GUID={b95b836b-234e-4857-a1f8-d0d9a9bec1c5}; Capabilities=00000010|CM_DEVCAP_UNIQUEID; Compatible Ids=VMBUS\{c376c1c3-d276-48d2-90a9-c04748072c60}; Config flags=00000040|CONFIGFLAG_FAILEDINSTALL; Configuration Id=
+OK   status: The drivers for this device are not installed. (Code 28)
+
+There was no match for the specified key in the index.
+(0xC0000490)
+OK   resources: 
+OK   files: 
+OK   choices: 
+OK   signer: Not digitally signed
+OK   events: 2
+OK   power:   
+OK   properties of ACPI Module Device: Device description=ACPI Module Device; Base container Id={00000000-0000-0000-ffff-ffffffffffff}; BIOS device name=\_SB.VMOD; Bus number=00000000; Bus relations=ACPI\PNP0003\3&fdac00f&0|ACPI\MSFT1000\0; Bus type GUID={d7b46895-001a-4942-891f-a7d46610a843}; Capabilities=00000070|CM_DEVCAP_UNIQUEID|CM_DEVCAP_SILENTINSTALL|CM_DEVCAP_RAWDEVICEOK; Children=ACPI\PNP0003\3&fdac00f&0|ACPI\MSFT1000\0
+OK   status: This device is working properly.
+OK   resources: [0000000040000000 - 00000000FFFFFFFF]; [0000000FC0000000 - 0000000FFFFFFFFF]
+OK   files: 
+OK   choices: ACPI Module Device Version: 10.0.26100.1150 [06/21/2006] Microsoft C:\Windows\INF\machine.inf installed=True signed=True
+OK   signer: Microsoft Windows
+OK   events: 2
+OK   power:   
+0 failed
