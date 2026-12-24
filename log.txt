@@ -1,0 +1,34 @@
+screen: 1600x1200 -> 0
+  not found: Unknown device
+  cannot select
+  main window body 242 bar 243
+PASS main window is light
+SHOT Light main window
+  main window after the switch body 41 bar 32
+PASS main window after the switch is dark
+SHOT Dark, switched while open, with a warning
+SHOT Dark main window
+SHOT Dark driver tab
+SHOT Dark view menu
+SHOT Dark question
+  properties window body 38 bar 32
+PASS properties window is dark
+SHOT Dark properties window
+  properties window after the switch body 242 bar 243
+PASS properties window after the switch is light
+SHOT Light again, properties window
+  driver window body 240 bar 243
+PASS driver window is light
+  driver window after the switch body 39 bar 32
+PASS driver window after the switch is dark
+SHOT Dark driver window
+  main window body 43 bar 32
+PASS main window is dark
+  main window back again body 244 bar 243
+PASS main window back again is light
+SHOT Light again
+  main window started in dark body 40 bar 32
+PASS main window started in dark is dark
+SHOT Narrow window
+PASS app is still running
+FAILS 0
