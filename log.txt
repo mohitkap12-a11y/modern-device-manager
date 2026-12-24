@@ -1,0 +1,9 @@
+screen: 1600x1200 -> 0
+PASS window opens and shows the tree
+opened after 7 s
+SHOT Start
+SHOT Device tree
+  not found: Microsoft Hyper-V Network Adapter
+SHOT Device general
+SHOT window App window True
+FAILS 0
