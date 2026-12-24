@@ -272,7 +272,7 @@ public static unsafe class Drivers
     static List<string> ServiceFiles(Device dev)
     {
         var l = new List<string>(); var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        IEnumerable<string> names = [.. Props.Get(dev.DevInst, Keys.Service)?.StrList ?? [], .. Props.Get(dev.DevInst, Keys.UpperFilters)?.StrList ?? [], .. Props.Get(dev.DevInst, Keys.LowerFilters)?.StrList ?? []];
+        string[] names = [.. Props.Get(dev.DevInst, Keys.Service)?.StrList ?? [], .. Props.Get(dev.DevInst, Keys.UpperFilters)?.StrList ?? [], .. Props.Get(dev.DevInst, Keys.LowerFilters)?.StrList ?? []];
         foreach (var n in names)
         {
             using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + n);

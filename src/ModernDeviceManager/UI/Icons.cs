@@ -20,7 +20,7 @@ static unsafe class Icons
     public static WriteableBitmap? Class(Guid c)
     {
         if (Ready.TryGetValue(c, out var b)) return b;
-        Load([c]); Pixels? p; lock (Raw) p = Raw[c];
+        Load(new[] { c }); Pixels? p; lock (Raw) p = Raw[c];
         return Ready[c] = p == null ? (c == Devices.UnknownClass ? null : Class(Devices.UnknownClass)) : Make(p);
     }
     public static WriteableBitmap? ForDevice(Device d)

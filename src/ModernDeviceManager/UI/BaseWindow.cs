@@ -85,7 +85,7 @@ public partial class BaseWindow : Window
         var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId((owner ?? this).AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Nearest).WorkArea;
         int pw = Math.Min((int)(w * scale), area.Width), ph = Math.Min((int)(h * scale), area.Height);
         AppWindow.Resize(new(pw, ph));
-        if (owner == null) return;
+        if (owner == null) { AppWindow.Move(new(area.X + (area.Width - pw) / 2, area.Y + (area.Height - ph) / 2)); return; }
         SetWindowLongPtr(Handle, -8, WinRT.Interop.WindowNative.GetWindowHandle(owner));
         var o = owner.AppWindow;
         AppWindow.Move(new(Math.Clamp(o.Position.X + (o.Size.Width - pw) / 2, area.X, area.X + area.Width - pw), Math.Clamp(o.Position.Y + (o.Size.Height - ph) / 3, area.Y, area.Y + area.Height - ph)));

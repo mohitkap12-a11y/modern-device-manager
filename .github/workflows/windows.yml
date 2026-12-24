@@ -23,7 +23,6 @@ jobs:
         run: dotnet publish src/ModernDeviceManager -c Release -r win-x64 -p:PublishSingleFile=true -o artifacts/app *>&1 | Tee-Object artifacts/shots/build.txt; exit $LASTEXITCODE
       - name: Run the app
         run: |
-          try { Set-DisplayResolution -Width 1600 -Height 1000 -Force } catch { "display: $_" }
           New-Item -ItemType Directory -Force artifacts/shots | Out-Null
           Get-ChildItem artifacts/app -Recurse | ForEach-Object { "$($_.Length) $($_.Name)" } | Tee-Object artifacts/shots/files.txt
           & "tests/AppRun/${{ inputs.script }}.ps1" -Exe (Resolve-Path artifacts/app/ModernDeviceManager.exe).Path -Out "$PWD/artifacts/shots" *>&1 | Tee-Object artifacts/shots/log.txt
