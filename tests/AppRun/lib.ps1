@@ -14,7 +14,10 @@ public static class Screen2 {
 Write-Host "screen: $([Screen2]::Biggest(1680))"; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
 function Shot($name) { Start-Sleep -Milliseconds 700; $script:N++; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $f = Join-Path $Out ('{0:d2} {1}.png' -f $script:N, $name); $i.Save($f); $g.Dispose(); $i.Dispose(); Write-Host "SHOT $name" }
 function Check($name, [bool]$ok) { if ($ok) { Write-Host "PASS $name" } else { Write-Host "FAIL $name"; $script:Fails++ } }
-function Wins { $c = New-Object System.Windows.Automation.PropertyCondition $A::ProcessIdProperty, $script:P.Id; $A::RootElement.FindAll($S::Children, $c) }
+# Every window of the app. One that belongs to another window sits under it.
+function Wins { $c = New-Object System.Windows.Automation.PropertyCondition $A::ProcessIdProperty, $script:P.Id; $k = New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, ([System.Windows.Automation.ControlType]::Window)
+    $l = @($A::RootElement.FindAll($S::Children, $c)); $all = $l; for ($d = 0; $d -lt 3 -and $l; $d++) { $l = @($l | ForEach-Object { $_.FindAll($S::Children, $k) }); $all += $l }; [array]::Reverse($all); $all | Where-Object { $_ } }
+function CloseWin($w) { if ($x = Pattern $w ([System.Windows.Automation.WindowPattern]::Pattern)) { $x.Close(); Start-Sleep 2 } }
 function Find($prop, $value, $type = $null, $secs = 10) {
     $c = New-Object System.Windows.Automation.PropertyCondition $prop, $value
     if ($type) { $c = New-Object System.Windows.Automation.AndCondition $c, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $type) }

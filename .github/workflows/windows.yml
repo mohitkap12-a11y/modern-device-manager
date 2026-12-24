@@ -3,12 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       script: { description: "Script in tests/AppRun, without .ps1", default: all }
+      machine: { description: "Kind of Windows machine", default: windows-latest }
       keep_app: { description: "Keep the exe on the output branch", type: boolean, default: false }
 permissions:
   contents: write # only for the output branches, which holds the last pictures and log
 jobs:
   run:
-    runs-on: windows-latest
+    runs-on: ${{ inputs.machine }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4

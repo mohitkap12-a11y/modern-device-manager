@@ -10,8 +10,8 @@ function Yes { Press (Id 'PrimaryButton' 6) }
 function Write-Box($box, $text) { $x = Pattern $box $VP; if (-not $x) { $x = Pattern ($box.FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::Edit))) $VP }; $x.SetValue($text); Start-Sleep 1 }
 function Loop { Get-PnpDevice -FriendlyName '*KM-TEST*' -ErrorAction SilentlyContinue | Select-Object -First 1 }
 function Classic($name) { # a classic Windows window opened by the app
-    $before = $script:N; $w = $null; $null = Until 12 { $script:w = Wins | Where-Object { $_.Current.ClassName -eq '#32770' } | Select-Object -First 1; $null -ne $script:w }
-    Check "$name opens" ($null -ne $script:w); Shot $name; if ($script:w) { Write-Host "  title: $($script:w.Current.Name); $(TextOf $script:w)".Substring(0, [Math]::Min(300, "  title: $($script:w.Current.Name); $(TextOf $script:w)".Length)); (Pattern $script:w ([System.Windows.Automation.WindowPattern]::Pattern)).Close(); Start-Sleep 2 }
+    $null = Until 12 { $script:w = Wins | Where-Object { $_.Current.ClassName -eq '#32770' } | Select-Object -First 1; $null -ne $script:w }
+    Check "$name opens" ($null -ne $script:w); Shot $name; if ($script:w) { Write-Host "  title: $($script:w.Current.Name); $(TextOf $script:w)".Substring(0, [Math]::Min(300, "  title: $($script:w.Current.Name); $(TextOf $script:w)".Length)); CloseWin $script:w }
 }
 
 $script:P = Start-Process $Exe -PassThru; $tree = Id 'DeviceTree' 60; Check 'window opens' ($null -ne $tree); if (-not $tree) { exit 1 }
@@ -32,14 +32,20 @@ Press (Id 'ToggleButton'); $null = Until 30 { (Status) -like '*working*' }; Chec
 Loop | Disable-PnpDevice -Confirm:$false; Check 'app follows a change made elsewhere' (Until 15 { (Status) -like '*22*' }); Loop | Enable-PnpDevice -Confirm:$false; $null = Until 15 { (Status) -like '*working*' }
 
 # windows of their own
-Press (Id 'MoreButton'); Press (Id 'PropertiesButton'); Start-Sleep 3; Shot 'Properties window'; $w = Wins | Where-Object { $_.Current.Name -like '*properties' } | Select-Object -First 1; Check 'properties window opens' ($null -ne $w); if ($w) { (Pattern $w ([System.Windows.Automation.WindowPattern]::Pattern)).Close(); Start-Sleep 1 }
+Press (Id 'MoreButton'); Press (Id 'PropertiesButton'); Start-Sleep 3; Shot 'Properties window'; $w = Wins | Where-Object { $_.Current.Name -like '*properties' } | Select-Object -First 1; Check 'properties window opens' ($null -ne $w); if ($w) { CloseWin $w }
 Pick (Named 'Driver pages' $CT::ListItem 4); Press (Id 'DriverPages'); Classic 'Driver pages window'
 
 # drivers
 Press (Id 'UpdateButton'); Start-Sleep 1; Press (Id 'UpdateBrowse'); Press (Id 'UpdatePick'); $null = Until 60 { $e = Id 'StepNext' 1; $e -and $e.Current.IsEnabled }; Shot 'Update pick'; Press (Id 'StepNext'); $null = Until 90 { (Heading) -like '*updated your driver*' }; Write-Host "  heading: $(Heading)"; Check 'driver installs from the list' ((Heading) -like '*updated your driver*'); Shot 'Update done'; Press (Named 'Close' $CT::Button); Start-Sleep 2
 Press (Id 'UpdateButton'); Start-Sleep 1; Press (Id 'UpdateAuto'); Start-Sleep 1; Shot 'Searching'; $null = Until 150 { (Heading) -notlike 'How do you want*' }; Write-Host "  heading: $(Heading)"; Check 'automatic search ends with an answer' ((Heading) -like '*already installed*' -or (Heading) -like '*could not find*'); Shot 'Search done'; Press (Named 'Close' $CT::Button 5); Start-Sleep 2
-Pick (Named 'Driver' $CT::ListItem 4); Start-Sleep 3; Press (Named 'Roll back driver' $CT::Button 4); Start-Sleep 1; Shot 'Roll back question'; Yes; Start-Sleep 8; Shot 'Roll back result'; $c = Id 'CloseButton' 2; if ($c) { Write-Host "  says: $(TextOf (Named 'Nothing to go back to' $null 2))"; Press $c }
-Check 'device still works after that' ((Loop).Status -eq 'OK')
+# no earlier driver yet, then a different one, then back
+function RollBack { Pick (Named 'Driver' $CT::ListItem 4); Start-Sleep 3; Press (Named 'Roll back driver' $CT::Button 4); Start-Sleep 1; Shot 'Roll back question'; Yes; Start-Sleep 10; Shot 'Roll back result' }
+function Inf { (Get-PnpDeviceProperty -InstanceId $id -KeyName DEVPKEY_Device_DriverInfPath).Data }
+$id = (Loop).InstanceId; $first = Inf; RollBack; $c = Id 'CloseButton' 3; Check 'rollback says there is nothing to go back to' ($null -ne $c); Press $c
+Press (Id 'UpdateButton'); Start-Sleep 1; Press (Id 'UpdateBrowse'); Press (Id 'UpdatePick'); Start-Sleep 4; Press (Id 'CompatibleBox'); $null = Until 60 { (Id 'DriverList' 1).FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::ListItem)).Count -gt 2 }
+Write-Box (Named 'Find a driver') 'Kernel Debug'; $item = (Id 'DriverList').FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::ListItem)); Pick $item; Press (Id 'StepNext'); Start-Sleep 1; Shot 'Unfit driver question'; Yes; $null = Until 90 { (Heading) -like '*updated your driver*' }; Start-Sleep 1; Shot 'Unfit driver done'
+$second = Inf; Write-Host "  $first -> $second"; Check 'a different driver installs' ($second -and $second -ne $first); Press (Named 'Close' $CT::Button); Start-Sleep 3
+RollBack; $c = Id 'CloseButton' 2; if ($c) { Press $c }; Write-Host "  after rollback: $(Inf)"; Check 'rollback puts the earlier driver back' ((Inf) -eq $first); Check 'device still works after that' ((Loop).Status -eq 'OK')
 
 # uninstall
 Press (Id 'RemoveButton'); Start-Sleep 1; Shot 'Uninstall question'; Yes; $null = Until 40 { -not (Loop) }; Check 'uninstall works' (-not (Loop)); Start-Sleep 2; Shot 'Uninstalled'
@@ -58,6 +64,7 @@ Press (Id 'ViewButton'); Press (Id 'ViewDevicesByType'); Start-Sleep 4; Open (Ro
 if ($com) { Pick $com; Start-Sleep 1; Pick (Named 'Resources' $CT::ListItem 4); Start-Sleep 1; Press (Named 'Change settings' $CT::Button 4); Classic 'Resource page window' }
 Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize AppsUseLightTheme 0; Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize SystemUsesLightTheme 0
 $P | Stop-Process; Start-Sleep 1; $script:P = Start-Process $Exe -PassThru; $null = Row 'Network adapters' 40; Open (Row 'Network adapters'); Open (Row 'Processors'); Open (Row 'Disk drives'); $n1 = Row 'Microsoft Virtual Disk' 3; Pick $n1; Start-Sleep 1; Shot 'Dark theme'
+$t = Pattern (Wins | Select-Object -Last 1) ([System.Windows.Automation.TransformPattern]::Pattern); if ($t) { $t.Resize(620, 800); Start-Sleep 1; Shot 'Narrow window' }
 Check 'app is still running' (-not $P.HasExited)
 Write-Host "FAILS $Fails"; Get-Content "$env:TEMP\ModernDeviceManager.log" -ErrorAction SilentlyContinue | Select-Object -First 60
 if (-not $P.HasExited) { $P | Stop-Process }; exit $Fails

@@ -126,8 +126,11 @@ public sealed partial class AddDriversWindow : StepWindow
                 var rows = new List<Row>(); var restart = false;
                 foreach (var x in files)
                 {
-                    try { restart |= Drivers.Add(x, h); rows.Add(new(Path.GetFileName(x), "Added and installed")); }
-                    catch (DeviceException e) when (e.Code == 0x103) { rows.Add(new(Path.GetFileName(x), "Added. No connected device needs it, or a better driver is in use.")); }
+                    try
+                    {
+                        var (inf, again) = Drivers.Add(x, h); restart |= again; var users = Devices.List().Where(d => d.Present && inf.Equals(d.Inf, StringComparison.OrdinalIgnoreCase)).ToList();
+                        rows.Add(new(Path.GetFileName(x), users.Count > 0 ? "Added. In use by " + string.Join(", ", users.Take(3).Select(u => u.Name)) + (users.Count > 3 ? $" and {users.Count - 3} more" : "") : "Added. No connected device needs it, or a better driver is in use."));
+                    }
                     catch (DeviceException e) { rows.Add(new(Path.GetFileName(x), "Not added. " + e.Message)); }
                 }
                 return (rows, restart);

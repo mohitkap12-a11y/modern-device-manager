@@ -24,19 +24,6 @@ View 'DevicesByType'
 # search
 $box = (Id 'SearchBox').FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::Edit)); $vp = Pattern $box ([System.Windows.Automation.ValuePattern]::Pattern); $vp.SetValue('virtual'); Start-Sleep 2; Shot 'Search'; $vp.SetValue('zzzz'); Start-Sleep 1; Shot 'Search with no match'; $vp.SetValue(''); Start-Sleep 1
 
-# disable and enable a real device
-Open (Row 'Ports (COM & LPT)'); $com = $null; foreach ($i in 1..4) { $com = Row "Communications Port (COM$i)" 1; if ($com) { $port = "Communications Port (COM$i)"; break } }
-if ($com) {
-    Pick $com; Press (Id 'ToggleButton' 3); Start-Sleep 1; Shot 'Disable question'; Press (Named 'Disable' $CT::Button 4); Start-Sleep 5
-    Write-Host "  now: $(Status)"; Check 'device is disabled in Windows' ((Get-PnpDevice -FriendlyName $port).Problem -eq 'CM_PROB_DISABLED'); Shot 'Disabled device'
-    Press (Id 'ToggleButton' 3); Start-Sleep 5; Check 'device is enabled again' ((Get-PnpDevice -FriendlyName $port).Status -eq 'OK'); Shot 'Enabled device'
-}
-# wizards
-Press (Id 'UpdateButton' 3); Start-Sleep 2; Shot 'Update driver'; Press (Id 'UpdateBrowse'); Start-Sleep 1; Shot 'Update browse'; Press (Id 'UpdatePick'); Start-Sleep 4; Shot 'Update pick'; Press (Named 'Cancel' $CT::Button); Start-Sleep 1
-Press (Id 'AddDriversButton'); Start-Sleep 2; Shot 'Add drivers'; Press (Named 'Cancel' $CT::Button); Start-Sleep 1
-$root = Row $env:COMPUTERNAME 3; Pick $root
-Press (Named 'More app bar' $CT::Button 2); Shot 'More menu'; Press (Named 'Add legacy hardware' $null 4); Start-Sleep 2; Shot 'Legacy start'; Press (Id 'LegacyList'); Start-Sleep 1; Shot 'Legacy types'; Press (Named 'Cancel' $CT::Button); Start-Sleep 1
-
 Check 'app is still running' (-not $P.HasExited)
 Write-Host "FAILS $Fails"; Get-Content "$env:TEMP\ModernDeviceManager.log" -ErrorAction SilentlyContinue | Select-Object -First 60
 if (-not $P.HasExited) { $P | Stop-Process }; exit $Fails

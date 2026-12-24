@@ -54,7 +54,12 @@ public static unsafe class Drivers
     }
 
     /// <summary>Adds a package to the driver store and puts it on matching devices. Returns true when a restart is needed.</summary>
-    public static bool Add(string infPath, nint hwnd) => DiInstallDriverW(hwnd, infPath, 0, out var r) ? r : throw WinError.Last("DiInstallDriver");
+    /// <summary>Returns the name Windows gave the package, such as oem12.inf. A driver that no connected device needs is added all the same.</summary>
+    public static (string Inf, bool Restart) Add(string infPath, nint hwnd)
+    {
+        var ok = DiInstallDriverW(hwnd, infPath, 0, out var r); if (!ok && WinError.Last("DiInstallDriver") is { Code: not 0x103 } e) throw e;
+        return (Path.GetFileName(Publish(infPath)), r);
+    }
 
     /// <summary>Takes a package off its devices and deletes it from Windows.</summary>
     public static bool Remove(DriverPackage p, bool uninstallFromDevices, nint hwnd)

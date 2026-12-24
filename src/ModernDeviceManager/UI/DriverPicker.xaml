@@ -22,6 +22,6 @@
         </ListView>
         <ProgressRing x:Name="Ring" Grid.Row="1" IsActive="False" AutomationProperties.Name="Loading drivers" />
         <TextBlock x:Name="Empty" Grid.Row="1" Style="{StaticResource QuietTextStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="No drivers found." Visibility="Collapsed" />
-        <CheckBox x:Name="CompatibleBox" Grid.Row="2" Content="Show compatible hardware" IsChecked="True" Click="OnCompatible" />
+        <CheckBox x:Name="CompatibleBox" AutomationProperties.AutomationId="CompatibleBox" Grid.Row="2" Content="Show compatible hardware" IsChecked="True" Click="OnCompatible" />
     </Grid>
 </UserControl>
