@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       script: { description: "Script in tests/AppRun, without .ps1", default: all }
-      keep_app: { description: "Keep the exe on the run-output branch", type: boolean, default: false }
+      keep_app: { description: "Keep the exe on the output branch", type: boolean, default: false }
 permissions:
-  contents: write # only for the run-output branch, which holds the last run's pictures and log
+  contents: write # only for the output branches, which holds the last pictures and log
 jobs:
   run:
     runs-on: windows-latest
@@ -27,12 +27,12 @@ jobs:
           Get-ChildItem artifacts/app -Recurse | ForEach-Object { "$($_.Length) $($_.Name)" } | Tee-Object artifacts/shots/files.txt
           & "tests/AppRun/${{ inputs.script }}.ps1" -Exe (Resolve-Path artifacts/app/ModernDeviceManager.exe).Path -Out "$PWD/artifacts/shots" *>&1 | Tee-Object artifacts/shots/log.txt
           exit $LASTEXITCODE
-      - name: Keep the pictures and log on the run-output branch
+      - name: Keep the pictures and log on the output branch
         if: always()
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/o" && cd "$RUNNER_TEMP/o" && git init -q -b run-output
+          mkdir -p "$RUNNER_TEMP/o" && cd "$RUNNER_TEMP/o" && git init -q -b output-${{ inputs.script }}
           cp -r "$GITHUB_WORKSPACE/artifacts/shots/." . || true
           if [ "${{ inputs.keep_app }}" = "true" ]; then cp -r "$GITHUB_WORKSPACE/artifacts/app" . ; fi
           git add -A && git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Output of run ${{ github.run_id }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" run-output
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" output-${{ inputs.script }}

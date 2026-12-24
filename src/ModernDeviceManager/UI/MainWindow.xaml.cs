@@ -137,7 +137,7 @@ public sealed partial class MainWindow : BaseWindow
         {
             var bad = _all.Where(d => d.Present && d.HasProblem).ToList(); var off = _all.Count(d => d.Present && d.Disabled);
             SummarySub.Text = bad.Count == 0 ? "Every connected device is working." : $"{Show.Plural(bad.Count, "device")} with a problem";
-            rows = [new("Windows", Environment.OSVersion.VersionString), new("Connected devices", $"{_all.Count(d => d.Present)}"), new("Turned off", $"{off}"), new("Not connected now", $"{_all.Count(d => !d.Present)}"), new("Hidden devices", _showHidden ? "Shown" : $"{_all.Count(d => d.IsHidden)} hidden")];
+            rows = [new("Windows", Devices.WindowsName), new("Connected devices", $"{_all.Count(d => d.Present)}"), new("Turned off", $"{off}"), new("Not connected now", $"{_all.Count(d => !d.Present)}"), new("Hidden devices", _showHidden ? "Shown" : $"{_all.Count(d => d.IsHidden)} hidden")];
             list = all.Where(x => x.Device!.Present && x.Device.HasProblem); heading = "Needs attention";
             Button("Scan for hardware changes", OnScan, true, true);
         }

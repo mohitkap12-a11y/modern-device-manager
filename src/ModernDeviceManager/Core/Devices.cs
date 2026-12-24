@@ -17,6 +17,16 @@ public sealed class Device
 public static unsafe class Devices
 {
     public static readonly Guid UnknownClass = new("4d36e97e-e325-11ce-bfc1-08002be10318"), ComputerClass = new("4d36e966-e325-11ce-bfc1-08002be10318");
+    /// <summary>As Settings shows it, such as "Windows 11 Pro, version 25H2 (build 26200.1)".</summary>
+    public static string WindowsName
+    {
+        get
+        {
+            using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"); var v = Environment.OSVersion.Version; string Get(string n) => k?.GetValue(n)?.ToString() ?? "";
+            var name = Get("ProductName") is { Length: > 0 } p ? p : "Windows"; if (v.Build >= 22000) name = name.Replace("Windows 10", "Windows 11"); // Windows 11 still calls itself 10 there
+            return $"{name}{(Get("DisplayVersion") is { Length: > 0 } d ? $", version {d}" : "")} (build {v.Build}.{Get("UBR")})";
+        }
+    }
     public static bool IsAdmin { get; } = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
 
     public static string IdOf(uint devInst)

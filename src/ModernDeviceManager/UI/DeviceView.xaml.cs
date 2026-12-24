@@ -70,10 +70,10 @@ public sealed partial class DeviceView : UserControl
     {
         string? P(Native.DEVPROPKEY k) => Props.Str(d.DevInst, k);
         List<Row> Rows(string signer) => [new("Provider", P(Keys.DriverProvider) ?? "Unknown"), new("Date", Props.Get(d.DevInst, Keys.DriverDate)?.Date?.ToShortDateString() ?? "Not available"), new("Version", P(Keys.DriverVersion) ?? "Not available"), new("Digital signer", signer), new("INF file", d.Inf ?? "None")];
-        DriverRows.ItemsSource = Rows("Checking…"); FileList.ItemsSource = null; NoFiles.Visibility = Visibility.Collapsed; DriverRing.IsActive = true;
+        DriverRows.ItemsSource = Rows("Checking…"); FileList.ItemsSource = null; NoFiles.Visibility = Visibility.Collapsed; DriverRing.IsActive = true; DriverRing.Visibility = Visibility.Visible;
         var (files, signer) = await Task.Run(() => (Drivers.Files(d), Drivers.Signer(d.Inf)));
         if (turn != _turn) return;
-        DriverRing.IsActive = false; DriverRows.ItemsSource = Rows(signer); FileList.ItemsSource = files; NoFiles.Visibility = Show.Vis(files.Count == 0);
+        DriverRing.IsActive = false; DriverRing.Visibility = Visibility.Collapsed; DriverRows.ItemsSource = Rows(signer); FileList.ItemsSource = files; NoFiles.Visibility = Show.Vis(files.Count == 0);
     }
 
     async Task LoadDetailsAsync(Device d, int turn)

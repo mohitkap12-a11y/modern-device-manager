@@ -18,7 +18,7 @@ Pick (Row 'Advanced programmable interrupt controller, *' 1); $r = Row 'System C
 
 # views
 Press (Id 'ViewButton'); Shot 'View menu'; Keys '{ESC}'
-foreach ($v in 'DevicesByConnection', 'DevicesByContainer', 'DevicesByDriver', 'DriversByType', 'DriversByDevice', 'ResourcesByType', 'ResourcesByConnection') { View $v; $n = (Id 'DeviceTree').FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::TreeItem)).Count; Check "$v has rows ($n)" ($n -gt 1); Shot "View $v" }
+foreach ($v in 'DevicesByConnection', 'DevicesByContainer', 'DevicesByDriver', 'DriversByType', 'DriversByDevice', 'ResourcesByType', 'ResourcesByConnection') { View $v; $rowsNow = (Id 'DeviceTree').FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::TreeItem)).Count; Check "$v has rows ($rowsNow)" ($rowsNow -gt 1); Shot "View $v" }
 View 'DevicesByType'
 
 # search

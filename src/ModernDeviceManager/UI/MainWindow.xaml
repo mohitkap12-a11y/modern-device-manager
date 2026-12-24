@@ -15,7 +15,7 @@
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="ms-appx:///Assets/app.png" />
             </TitleBar.IconSource>
-            <AutoSuggestBox x:Name="SearchBox" MinWidth="200" MaxWidth="420" HorizontalAlignment="Stretch" PlaceholderText="Search devices, drivers and hardware IDs" QueryIcon="Find"
+            <AutoSuggestBox x:Name="SearchBox" MinWidth="320" MaxWidth="420" HorizontalAlignment="Stretch" PlaceholderText="Search devices, drivers and hardware IDs" QueryIcon="Find"
                             AutomationProperties.Name="Search devices" AutomationProperties.AutomationId="SearchBox" TextChanged="OnSearchChanged">
                 <AutoSuggestBox.KeyboardAccelerators>
                     <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnFocusSearch" />
@@ -62,8 +62,8 @@
                     <AppBarButton Label="Expand all" Click="OnExpandAll" />
                     <AppBarButton Label="Collapse all" Click="OnCollapseAll" />
                     <AppBarSeparator />
-                    <AppBarButton Label="Properties in a new window" Click="OnProperties" x:Name="PropertiesButton" KeyboardAcceleratorTextOverride="Alt+Enter" />
-                    <AppBarButton Label="Add legacy hardware" Click="OnAddLegacy" x:Name="LegacyButton" />
+                    <AppBarButton Label="Properties in a new window" Click="OnProperties" x:Name="PropertiesButton" AutomationProperties.AutomationId="PropertiesButton" KeyboardAcceleratorTextOverride="Alt+Enter" />
+                    <AppBarButton Label="Add legacy hardware" Click="OnAddLegacy" x:Name="LegacyButton" AutomationProperties.AutomationId="LegacyButton" />
                     <AppBarButton Label="Devices and printers" Click="OnPrinters" />
                     <AppBarSeparator />
                     <AppBarButton Label="Help" Click="OnHelp" KeyboardAcceleratorTextOverride="F1" />
@@ -178,6 +178,7 @@
                     <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="DetailPane.Visibility" Value="Collapsed" />
+                        <Setter Target="SearchBox.MinWidth" Value="180" />
                         <Setter Target="DetailColumn.Width" Value="0" />
                         <Setter Target="TreeColumn.Width" Value="*" />
                         <Setter Target="TreeColumn.MaxWidth" Value="10000" />
