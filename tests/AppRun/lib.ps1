@@ -13,6 +13,12 @@ public static class Screen2 {
 '@
 Write-Host "screen: $([Screen2]::Biggest(1680))"; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
 function Shot($name) { Start-Sleep -Milliseconds 700; $script:N++; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $f = Join-Path $Out ('{0:d2} {1}.png' -f $script:N, $name); $i.Save($f); $g.Dispose(); $i.Dispose(); Write-Host "SHOT $name" }
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class Print2 { [StructLayout(LayoutKind.Sequential)] public struct R { public int l, t, r, b; } [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); }
+'@
+# The app's window alone, also when Windows' first-run page covers the screen.
+function ShotWindow($name) { Start-Sleep 1; $h = [IntPtr](Wins | Select-Object -Last 1).Current.NativeWindowHandle; $r = New-Object Print2+R; $null = [Print2]::GetWindowRect($h, [ref]$r); $i = New-Object System.Drawing.Bitmap ($r.r - $r.l), ($r.b - $r.t); $g = [System.Drawing.Graphics]::FromImage($i); $dc = $g.GetHdc(); $ok = [Print2]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $script:N++; $i.Save((Join-Path $Out ('{0:d2} {1}.png' -f $script:N, $name))); Write-Host "SHOT window $name $ok" }
 function Check($name, [bool]$ok) { if ($ok) { Write-Host "PASS $name" } else { Write-Host "FAIL $name"; $script:Fails++ } }
 # Every window of the app. One that belongs to another window sits under it.
 function Wins { $c = New-Object System.Windows.Automation.PropertyCondition $A::ProcessIdProperty, $script:P.Id; $k = New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, ([System.Windows.Automation.ControlType]::Window)
@@ -34,3 +40,13 @@ function Pick($e) { if ($x = Pattern $e ([System.Windows.Automation.ScrollItemPa
 function Row($name, $secs = 10) { Named $name ([System.Windows.Automation.ControlType]::TreeItem) $secs }
 function TextOf($e) { if (-not $e) { return '' }; ($e.FindAll($S::Subtree, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | ' }
 function Keys($k) { [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep -Milliseconds 500 }
+Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class Tell { [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeoutW(IntPtr h, uint m, IntPtr w, string l, uint f, uint t, out IntPtr r); public static void Theme() { IntPtr r; SendMessageTimeoutW((IntPtr)0xffff, 0x1A, IntPtr.Zero, "ImmersiveColorSet", 2, 3000, out r); } }
+'@
+# Changes the Windows setting the way Settings does: the registry, then a word to every open window.
+function Theme($light) { $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; foreach ($v in 'AppsUseLightTheme', 'SystemUsesLightTheme') { Set-ItemProperty $k $v ([int]$light) -Type DWord }; [Tell]::Theme(); Start-Sleep 3 }
+# How bright a window is on the screen, from 0 to 255: all of it, and its title bar next to the caption buttons.
+function Bright($w) { $r = $w.Current.BoundingRectangle; $i = New-Object System.Drawing.Bitmap ([int]$r.Width), ([int]$r.Height); $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen([int]$r.X, [int]$r.Y, 0, 0, $i.Size)
+    $at = { param($x, $y) $i.GetPixel([int]$x, [int]$y).GetBrightness() * 255 }; $body = 0; $n2 = 0; for ($x = 20; $x -lt $r.Width - 20; $x += 23) { for ($y = 60; $y -lt $r.Height - 10; $y += 19) { $body += & $at $x $y; $n2++ } }
+    [pscustomobject]@{ Body = [int]($body / $n2); Bar = [int](& $at ($r.Width - 160) 8) } }

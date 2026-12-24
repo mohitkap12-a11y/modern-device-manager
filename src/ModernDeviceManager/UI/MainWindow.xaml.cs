@@ -41,6 +41,14 @@ public sealed partial class MainWindow : BaseWindow
         _ = RefreshAsync();
     }
 
+    /// <summary>One pane when there is no room for two. Details then open in a window of their own.</summary>
+    void OnPageSize(object sender, SizeChangedEventArgs e)
+    {
+        var narrow = e.NewSize.Width < 800; if (DetailPane.Visibility == Show.Vis(!narrow)) return;
+        DetailPane.Visibility = Show.Vis(!narrow); DetailColumn.Width = narrow ? new GridLength(0) : new GridLength(3, GridUnitType.Star);
+        TreeColumn.Width = new GridLength(narrow ? 1 : 2, GridUnitType.Star); TreeColumn.MaxWidth = narrow ? double.PositiveInfinity : 520; SearchBox.MinWidth = narrow ? 180 : 320;
+    }
+
     Item? Selected => Tree.SelectedNode?.Content as Item;
 
     DispatcherQueueTimer Timer(int ms, Action tick)

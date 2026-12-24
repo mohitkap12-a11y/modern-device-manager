@@ -8,6 +8,6 @@ Shot 'Start'
 if ($P.HasExited -or -not $tree) { Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$t} -ErrorAction SilentlyContinue | Where-Object { $_.LevelDisplayName -eq 'Error' } | Select-Object -First 5 | ForEach-Object { $_.Message }; Get-Content "$env:TEMP\ModernDeviceManager.log" -ErrorAction SilentlyContinue | Select-Object -First 40; exit 1 }
 Open (Row 'Network adapters'); Open (Row 'Disk drives'); Shot 'Device tree'
 $nic = Row 'Microsoft Hyper-V Network Adapter' 2; if (-not $nic) { $nic = $tree.FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, ([System.Windows.Automation.ControlType]::TreeItem))) | Where-Object { $_.Current.Name -like '*Network Adapter*' } | Select-Object -First 1 }
-Pick $nic; Shot 'Device general'
+Pick $nic; Shot 'Device general'; ShotWindow 'App window'
 Write-Host "FAILS $Fails"; Get-Content "$env:TEMP\ModernDeviceManager.log" -ErrorAction SilentlyContinue | Select-Object -First 40
 $P | Stop-Process; exit $Fails

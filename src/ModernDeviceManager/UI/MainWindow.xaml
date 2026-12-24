@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="using:ModernDeviceManager.Core"
         xmlns:ui="using:ModernDeviceManager.UI">
-    <Grid x:Name="Page">
+    <Grid x:Name="Page" SizeChanged="OnPageSize">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -167,24 +167,5 @@
                 </ScrollViewer>
             </Grid>
         </Grid>
-
-        <VisualStateManager.VisualStateGroups>
-            <VisualStateGroup>
-                <VisualState x:Name="Wide">
-                    <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="760" /></VisualState.StateTriggers>
-                </VisualState>
-                <VisualState x:Name="Narrow">
-                    <!-- One pane: details open in their own window instead. -->
-                    <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="DetailPane.Visibility" Value="Collapsed" />
-                        <Setter Target="SearchBox.MinWidth" Value="180" />
-                        <Setter Target="DetailColumn.Width" Value="0" />
-                        <Setter Target="TreeColumn.Width" Value="*" />
-                        <Setter Target="TreeColumn.MaxWidth" Value="10000" />
-                    </VisualState.Setters>
-                </VisualState>
-            </VisualStateGroup>
-        </VisualStateManager.VisualStateGroups>
     </Grid>
 </ui:BaseWindow>

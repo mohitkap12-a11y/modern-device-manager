@@ -17,6 +17,8 @@ public partial class BaseWindow : Window
     public BaseWindow()
     {
         SystemBackdrop = new MicaBackdrop();
+        // Everything follows Windows' light or dark setting while the app runs. The caption buttons have to be told to.
+        AppWindow.TitleBar.PreferredTheme = Microsoft.UI.Windowing.TitleBarTheme.UseDefaultAppMode;
         Closed += (_, _) => IsClosed = true;
         AppWindow.Closing += (_, e) => e.Cancel = IsBusy; // an install must not lose its window halfway
         var icon = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
