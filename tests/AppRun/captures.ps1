@@ -48,10 +48,10 @@ public static class Rec2 {
 
 $CT = [System.Windows.Automation.ControlType]; $null = [Dpi2]::SetThreadDpiAwarenessContext([IntPtr](-4))
 Write-Host "$((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version)"; Write-Host "scale to 200: $([Dpi2]::To(200)) $([Dpi2]::Info())"
-function H($win) { [IntPtr]$win.Current.NativeWindowHandle }
+function Hw($win) { [IntPtr]$win.Current.NativeWindowHandle }
 function Main { Wins | Where-Object { $_.Current.Name -eq 'Modern Device Manager' } | Select-Object -First 1 }
-function Snap($win, $name) { Start-Sleep -Milliseconds 900; $b = [Rec2]::One((H $win)); $b.Save("$Out/$name.png"); Write-Host "SNAP $name $($b.Width)x$($b.Height) dpi $([Dpi2]::GetDpiForWindow((H $win)))"; $b.Dispose() }
-function Big($win, $wide, $high) { $null = [Dpi2]::SetWindowPos((H $win), [IntPtr]::Zero, 0, 0, $wide, $high, 0x414); Start-Sleep 2 }
+function Snap($win, $name) { Start-Sleep -Milliseconds 900; $b = [Rec2]::One((Hw $win)); $b.Save("$Out/$name.png"); Write-Host "SNAP $name $($b.Width)x$($b.Height) dpi $([Dpi2]::GetDpiForWindow((Hw $win)))"; $b.Dispose() }
+function Big($win, $wide, $high) { $null = [Dpi2]::SetWindowPos((Hw $win), [IntPtr]::Zero, 0, 0, $wide, $high, 0x414); Start-Sleep 2 }
 function Tab($n) { Pick (Named $n $CT::ListItem 4); Start-Sleep 3 }
 function View($n) { Press (Id 'ViewButton'); Press (Id "View$n"); Start-Sleep 6 }
 function Edit($id) { (Id $id).FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::Edit)) }
@@ -77,8 +77,8 @@ foreach ($mode in 'light', 'dark') {
     Snap $main "$mode 13 Disabled device"
     $dev = (Id 'DeviceTree').FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::TreeItem)) | Where-Object { $_.Current.Name -like '*Hyper-V Network Adapter*' } | Select-Object -First 1; Pick $dev; Start-Sleep 1
     # recordings
-    [Rec2]::Start((H $main), 60); Start-Sleep -Milliseconds 400; $text = ''; foreach ($c in 'network'.ToCharArray()) { $text += $c; SetText 'SearchBox' $text; Start-Sleep -Milliseconds 260 }; Start-Sleep 1; Write-Host "REC search $([Rec2]::Stop("$Out/rec $mode search"))"; SetText 'SearchBox' ''; Start-Sleep 2
-    if ($mode -eq 'light') { [Rec2]::Start((H $main), 60); Start-Sleep -Milliseconds 500; $k2 = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Set-ItemProperty $k2 AppsUseLightTheme 0; Set-ItemProperty $k2 SystemUsesLightTheme 0; [Tell]::Theme(); Start-Sleep 2; Write-Host "REC theme $([Rec2]::Stop("$Out/rec theme switch"))" }
+    [Rec2]::Start((Hw $main), 60); Start-Sleep -Milliseconds 400; $text = ''; foreach ($c in 'network'.ToCharArray()) { $text += $c; SetText 'SearchBox' $text; Start-Sleep -Milliseconds 260 }; Start-Sleep 1; Write-Host "REC search $([Rec2]::Stop("$Out/rec $mode search"))"; SetText 'SearchBox' ''; Start-Sleep 2
+    if ($mode -eq 'light') { [Rec2]::Start((Hw $main), 60); Start-Sleep -Milliseconds 500; $k2 = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Set-ItemProperty $k2 AppsUseLightTheme 0; Set-ItemProperty $k2 SystemUsesLightTheme 0; [Tell]::Theme(); Start-Sleep 2; Write-Host "REC theme $([Rec2]::Stop("$Out/rec theme switch"))" }
     $P | Stop-Process; Start-Sleep 1
 }
 exit 0
