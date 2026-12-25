@@ -13,6 +13,7 @@
     <Description>A device manager for Windows, built with WinUI 3. Not a Microsoft product.</Description>
     <Authors>mohitkap12-a11y</Authors>
     <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Nullable>enable</Nullable>

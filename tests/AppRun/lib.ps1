@@ -12,13 +12,13 @@ public static class Screen2 {
 }
 '@
 Write-Host "screen: $([Screen2]::Biggest(1680))"; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
-function Shot($name) { Start-Sleep -Milliseconds 700; $script:N++; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $f = Join-Path $Out ('{0:d2} {1}.png' -f $script:N, $name); $i.Save($f); $g.Dispose(); $i.Dispose(); Write-Host "SHOT $name" }
+function Shot($name) { if ($env:APP_SHOT -eq 'window') { ShotWindow $name; return }; Start-Sleep -Milliseconds 700; $script:N++; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $f = Join-Path $Out ('{0:d2} {1}.png' -f $script:N, $name); $i.Save($f); $g.Dispose(); $i.Dispose(); Write-Host "SHOT $name" }
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class Print2 { [StructLayout(LayoutKind.Sequential)] public struct R { public int l, t, r, b; } [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); }
 '@
 # The app's window alone, also when Windows' first-run page covers the screen.
-function ShotWindow($name) { Start-Sleep 1; $h = [IntPtr](Wins | Select-Object -Last 1).Current.NativeWindowHandle; $r = New-Object Print2+R; $null = [Print2]::GetWindowRect($h, [ref]$r); $i = New-Object System.Drawing.Bitmap ($r.r - $r.l), ($r.b - $r.t); $g = [System.Drawing.Graphics]::FromImage($i); $dc = $g.GetHdc(); $ok = [Print2]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $script:N++; $i.Save((Join-Path $Out ('{0:d2} {1}.png' -f $script:N, $name))); Write-Host "SHOT window $name $ok" }
+function ShotWindow($name) { Start-Sleep 1; $h = [IntPtr](Wins | Select-Object -First 1).Current.NativeWindowHandle; if ($h -eq [IntPtr]::Zero) { return }; $r = New-Object Print2+R; $null = [Print2]::GetWindowRect($h, [ref]$r); $i = New-Object System.Drawing.Bitmap ($r.r - $r.l), ($r.b - $r.t); $g = [System.Drawing.Graphics]::FromImage($i); $dc = $g.GetHdc(); $ok = [Print2]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $script:N++; $i.Save((Join-Path $Out ('{0:d2} {1}.png' -f $script:N, $name))); Write-Host "SHOT window $name $ok" }
 function Check($name, [bool]$ok) { if ($ok) { Write-Host "PASS $name" } else { Write-Host "FAIL $name"; $script:Fails++ } }
 # Every window of the app. One that belongs to another window sits under it.
 function Wins { $c = New-Object System.Windows.Automation.PropertyCondition $A::ProcessIdProperty, $script:P.Id; $k = New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, ([System.Windows.Automation.ControlType]::Window)

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -31,6 +32,7 @@ public sealed partial class MainWindow : BaseWindow
         SetSize(1180, 800);
         BuildViewMenu();
         AdminBar.IsOpen = !Devices.IsAdmin;
+        if (RuntimeInformation.OSArchitecture == Architecture.Arm64 && RuntimeInformation.ProcessArchitecture != Architecture.Arm64) { AdminBar.IsOpen = true; AdminBar.Title = "Wrong version for this PC"; AdminBar.Message = "This is the app for Intel and AMD processors. You can look at devices, but to change drivers on this ARM PC, get the ARM64 version."; }
         foreach (var b in new[] { AddDriversButton, LegacyButton }) b.IsEnabled = Devices.IsAdmin;
         DevicePane.Attach(this);
         _hardwareTimer = Timer(700, () => _ = RefreshAsync()); _searchTimer = Timer(250, FillTree); _typeTimer = Timer(1000, () => _typed = "");

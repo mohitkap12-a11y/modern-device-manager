@@ -1,0 +1,131 @@
+name: Release
+# Push a tag such as v1.0.0 to publish. Run it by hand to do everything except publish.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: release-${{ github.ref }}
+defaults:
+  run:
+    shell: pwsh
+jobs:
+  build:
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: 10.0.x }
+      - name: Version
+        id: version
+        run: |
+          $v = ([xml](Get-Content src/ModernDeviceManager/ModernDeviceManager.csproj)).SelectSingleNode('//Version').InnerText
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") { Write-Output "::error::The tag is $env:GITHUB_REF_NAME, but the project says version $v."; exit 1 }
+          if (-not (Test-Path "docs/releases/$v.md")) { Write-Output "::error::docs/releases/$v.md, the release notes, is missing."; exit 1 }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: App in a folder, for the installer
+        run: dotnet publish src/ModernDeviceManager -c Release -r win-${{ matrix.arch }} -o artifacts/${{ matrix.arch }}; exit $LASTEXITCODE
+      - name: App in one file
+        run: |
+          dotnet publish src/ModernDeviceManager -c Release -r win-${{ matrix.arch }} -p:PublishSingleFile=true -o artifacts/one; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force artifacts/release | Out-Null
+          Copy-Item artifacts/one/ModernDeviceManager.exe artifacts/release/ModernDeviceManager-${{ steps.version.outputs.version }}-${{ matrix.arch }}-portable.exe
+      - name: Installer
+        run: |
+          choco install innosetup --yes --no-progress | Select-Object -Last 3
+          $iscc = Get-ChildItem "$env:ProgramFiles\Inno Setup*\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1
+          & $iscc.FullName /Qp /DArch=${{ matrix.arch }} /DVersion=${{ steps.version.outputs.version }} "/DFiles=$PWD\artifacts\${{ matrix.arch }}" installer\ModernDeviceManager.iss; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem artifacts/release | ForEach-Object { "$($_.Name) $($_.Length)" }
+      - uses: actions/upload-artifact@v7
+        with: { name: 'release-${{ matrix.arch }}', path: artifacts/release/*, if-no-files-found: error, compression-level: 0 }
+
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, machine: windows-latest }
+          - { arch: arm64, machine: windows-11-arm }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: release-*, path: files, merge-multiple: true }
+      - name: Install, use and uninstall
+        run: |
+          & tests/AppRun/installer.ps1 -Files files -Arch ${{ matrix.arch }} -Version ${{ needs.build.outputs.version }} -Out shots -Full *>&1 | Tee-Object shots.txt
+          exit $LASTEXITCODE
+      - if: always()
+        run: New-Item -ItemType Directory -Force shots | Out-Null; if (Test-Path shots.txt) { Move-Item shots.txt shots/log.txt }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'shots-${{ matrix.arch }}', path: shots }
+
+  # Runs by hand only: puts the pictures and logs where they can be looked at.
+  pictures:
+    if: always() && github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: shots-*, path: o }
+      - run: |
+          cd o && git init -q -b output-release && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Output of run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" output-release
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    defaults: { run: { shell: bash } }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: release-*, path: files, merge-multiple: true }
+      - name: Publish the tested files
+        run: |
+          cd files && sha256sum *.exe > SHA256SUMS.txt && cat SHA256SUMS.txt && cd ..
+          gh release create "$GITHUB_REF_NAME" files/* --draft --verify-tag --title "Modern Device Manager $VERSION" --notes-file "docs/releases/$VERSION.md"
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+
+  # What people download is what was tested.
+  verify:
+    needs: [build, publish]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, machine: windows-latest }
+          - { arch: arm64, machine: windows-11-arm }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: release-*, path: tested, merge-multiple: true }
+      - name: Download from the release page and install
+        run: |
+          New-Item -ItemType Directory files | Out-Null; $base = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}"
+          Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile files/SHA256SUMS.txt; $bad = 0
+          foreach ($line in Get-Content files/SHA256SUMS.txt) {
+              $sum, $name = $line -split '\s+\*?', 2; Invoke-WebRequest "$base/$name" -OutFile "files/$name"
+              $here = (Get-FileHash "files/$name").Hash; $ok = $here -eq $sum -and $here -eq (Get-FileHash "tested/$name").Hash; if (-not $ok) { $bad++ }; "$(if ($ok) { 'PASS' } else { 'FAIL' }) $name $here"
+          }
+          if ($bad) { exit 1 }
+          & tests/AppRun/installer.ps1 -Files files -Arch ${{ matrix.arch }} -Version ${{ needs.build.outputs.version }} -Out shots; exit $LASTEXITCODE
