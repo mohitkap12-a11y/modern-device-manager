@@ -21,7 +21,7 @@ jobs:
           dotnet run --project tests/EngineCheck -c Release *>&1 | Tee-Object artifacts/shots/engine.txt
           exit $LASTEXITCODE
       - name: Build one exe
-        run: dotnet publish src/ModernDeviceManager -c Release -r win-x64 -p:PublishSingleFile=true -o artifacts/app *>&1 | Tee-Object artifacts/shots/build.txt; exit $LASTEXITCODE
+        run: dotnet publish src/ModernDeviceManager -c Release -r $(if ((Get-CimInstance Win32_Processor).Architecture -eq 12) { 'win-arm64' } else { 'win-x64' }) -p:PublishSingleFile=true -o artifacts/app *>&1 | Tee-Object artifacts/shots/build.txt; exit $LASTEXITCODE
       - name: Run the app
         run: |
           New-Item -ItemType Directory -Force artifacts/shots | Out-Null
