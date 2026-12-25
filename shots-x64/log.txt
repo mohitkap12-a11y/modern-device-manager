@@ -1,0 +1,137 @@
+Microsoft Windows Server 2025 Datacenter 10.0.26100 64-bit
+PASS installs in 9 s
+PASS app is version 1.0.0 for x64 (says 1.0.0.0, 1.0.0, x64)
+PASS Installed apps lists Modern Device Manager 1.0.0
+PASS Start menu has it
+--- first, installed app
+screen: 1600x1200 -> 0
+PASS window opens and shows the tree
+opened after 1 s
+SHOT Start
+SHOT Device tree
+  not found: Microsoft Hyper-V Network Adapter
+SHOT Device general
+FAILS 0
+PASS first passes with the installed app
+--- all, installed app
+screen: 1600x1200 -> 0
+PASS window opens and shows the tree
+SHOT Overview
+SHOT Device tree
+PASS status of a working device
+SHOT General
+SHOT Tab Driver
+SHOT Tab Details
+SHOT Tab Events
+SHOT Tab Driver pages
+  not found: Advanced programmable interrupt controller, *
+  cannot select
+SHOT Tab Resources
+SHOT View menu
+PASS DevicesByConnection has rows (41)
+SHOT View DevicesByConnection
+PASS DevicesByContainer has rows (50)
+SHOT View DevicesByContainer
+PASS DevicesByDriver has rows (61)
+SHOT View DevicesByDriver
+PASS DriversByType has rows (23)
+SHOT View DriversByType
+PASS DriversByDevice has rows (48)
+SHOT View DriversByDevice
+PASS ResourcesByType has rows (4)
+SHOT View ResourcesByType
+PASS ResourcesByConnection has rows (4)
+SHOT View ResourcesByConnection
+SHOT Search
+SHOT Search with no match
+PASS app is still running
+FAILS 0
+PASS all passes with the installed app
+--- change, installed app
+screen: 1600x1200 -> 0
+PASS window opens
+SHOT Overview
+SHOT More menu
+SHOT Legacy start
+SHOT Legacy types
+SHOT Legacy models
+SHOT Legacy question
+  heading: The hardware was installed
+SHOT Legacy done
+PASS legacy hardware is in Windows
+PASS new device shows in the tree
+SHOT Disable question
+PASS disable works
+PASS status says disabled
+SHOT Disabled
+PASS enable works
+SHOT Enabled
+PASS app follows a change made elsewhere
+SHOT Properties window
+PASS properties window opens
+PASS Driver pages window opens
+SHOT Driver pages window
+  title: Microsoft KM-TEST Loopback Adapter driver pages; Microsoft KM-TEST Loopback Adapter driver pages | Advanced | The following properties are available for this network adapter. Click the property you want to change on the left, and then select its value on the right. | Property: | Value: | OK
+SHOT Update pick
+  heading: Windows has updated your driver
+PASS driver installs from the list
+SHOT Update done
+SHOT Searching
+  heading: The best driver for your device is already installed
+PASS automatic search ends with an answer
+SHOT Search done
+SHOT Roll back question
+SHOT Roll back result
+PASS rollback says there is nothing to go back to
+  picks: Intel(R) PRO/100 VE Adapter, D-Link, version 9.0.13.0
+PASS a driver row reads out in plain words
+SHOT Unfit driver question
+SHOT Unfit driver done
+  netloop.inf -> netefe3e.inf
+PASS a different driver installs
+SHOT Roll back question
+SHOT Roll back result
+  not found: CloseButton
+  after rollback: netloop.inf
+PASS rollback puts the earlier driver back
+PASS device still works after that
+SHOT Uninstall question
+PASS uninstall works
+SHOT Uninstalled
+  package: oem0.inf C:\Windows\System32\DriverStore\FileRepository\ipoib6x.inf_amd64_5cba8d0e9e0bec9d\ipoib6x.inf
+Total driver packages:      1
+Exported driver packages:   1
+SHOT Driver package
+  not found: FromDevices
+SHOT Remove driver question
+PASS driver package is removed
+SHOT Driver removed
+SHOT Add drivers
+SHOT Add drivers question
+  heading: The drivers were added
+SHOT Drivers added
+PASS driver package is back
+PASS Resource page window opens
+SHOT Resource page window
+  title: Communications Port (COM2) resources; Communications Port (COM2) resources | Resources | Communications Port (COM2) | Resource settings: | Setting based on: | Current configuration | Use automatic settings | Change Setting... | Conflicting device list: | No conflicts. | OK | Cancel | Apply
+SHOT Dark theme
+SHOT Narrow window
+PASS app is still running
+FAILS 0
+PASS change passes with the installed app
+--- first, portable app
+screen: 1600x1200 -> 0
+PASS window opens and shows the tree
+opened after 3 s
+SHOT Start
+SHOT Device tree
+  not found: Microsoft Hyper-V Network Adapter
+SHOT Device general
+FAILS 0
+PASS portable app opens under another name
+PASS portable app is for x64
+PASS installs again over itself
+PASS uninstalls without leaving anything in Program Files
+PASS and is gone from the Start menu and Installed apps
+screen: 1600x1200 -> 0
+INSTALLER FAILS 0

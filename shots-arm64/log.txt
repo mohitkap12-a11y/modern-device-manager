@@ -1,0 +1,148 @@
+Microsoft Windows 11 Enterprise 10.0.26200 ARM 64-bit Processor
+PASS the x64 installer refuses Windows on ARM (exit 1)
+PASS installs in 11 s
+PASS app is version 1.0.0 for arm64 (says 1.0.0.0, 1.0.0, arm64)
+PASS Installed apps lists Modern Device Manager 1.0.0
+PASS Start menu has it
+--- first, installed app
+screen: 1600x1200 -> 0
+PASS window opens and shows the tree
+opened after 1 s
+SHOT window Start True
+SHOT window Device tree True
+  not found: Microsoft Hyper-V Network Adapter
+SHOT window Device general True
+FAILS 0
+PASS first passes with the installed app
+--- all, installed app
+screen: 1600x1200 -> 0
+PASS window opens and shows the tree
+SHOT window Overview True
+SHOT window Device tree True
+PASS status of a working device
+SHOT window General True
+SHOT window Tab Driver True
+SHOT window Tab Details True
+SHOT window Tab Events True
+SHOT window Tab Driver pages True
+  not found: Advanced programmable interrupt controller, *
+  cannot select
+  not found: System CMOS/real time clock
+  cannot select
+  not found: Resources
+  cannot select
+  not found: Resources
+  not found: Resources
+  cannot select
+SHOT window Tab Resources True
+SHOT window View menu True
+PASS DevicesByConnection has rows (45)
+SHOT window View DevicesByConnection True
+PASS DevicesByContainer has rows (59)
+SHOT window View DevicesByContainer True
+PASS DevicesByDriver has rows (59)
+SHOT window View DevicesByDriver True
+PASS DriversByType has rows (23)
+SHOT window View DriversByType True
+PASS DriversByDevice has rows (60)
+SHOT window View DriversByDevice True
+PASS ResourcesByType has rows (3)
+SHOT window View ResourcesByType True
+PASS ResourcesByConnection has rows (3)
+SHOT window View ResourcesByConnection True
+SHOT window Search True
+SHOT window Search with no match True
+PASS app is still running
+FAILS 0
+PASS all passes with the installed app
+--- change, installed app
+screen: 1600x1200 -> 0
+PASS window opens
+SHOT window Overview True
+SHOT window More menu True
+SHOT window Legacy start True
+SHOT window Legacy types True
+SHOT window Legacy models True
+SHOT window Legacy question True
+  heading: The hardware was installed
+SHOT window Legacy done True
+PASS legacy hardware is in Windows
+PASS new device shows in the tree
+SHOT window Disable question True
+PASS disable works
+PASS status says disabled
+SHOT window Disabled True
+PASS enable works
+SHOT window Enabled True
+PASS app follows a change made elsewhere
+SHOT window Properties window True
+PASS properties window opens
+PASS Driver pages window opens
+SHOT window Driver pages window True
+  title: Microsoft KM-TEST Loopback Adapter driver pages; Microsoft KM-TEST Loopback Adapter driver pages | Advanced | The following properties are available for this network adapter. Click the property you want to change on the left, and then select its value on the right. | Property: | Value: | OK
+SHOT window Update pick True
+  heading: Windows has updated your driver
+PASS driver installs from the list
+SHOT window Update done True
+SHOT window Searching True
+  heading: The best driver for your device is already installed
+PASS automatic search ends with an answer
+SHOT window Search done True
+SHOT window Roll back question True
+SHOT window Roll back result True
+PASS rollback says there is nothing to go back to
+  picks: Alienware AW1022 2.5GbE Adapter, Realtek, version 11.4.211.2022
+PASS a driver row reads out in plain words
+SHOT window Unfit driver question True
+SHOT window Unfit driver done True
+  netloop.inf -> rtucx21arm64.inf
+PASS a different driver installs
+SHOT window Roll back question True
+SHOT window Roll back result True
+  not found: CloseButton
+  after rollback: netloop.inf
+PASS rollback puts the earlier driver back
+PASS device still works after that
+SHOT window Uninstall question True
+PASS uninstall works
+SHOT window Uninstalled True
+  package: oem0.inf C:\Windows\System32\DriverStore\FileRepository\mlx5.inf_arm64_2cb7b10b35dfd594\mlx5.inf
+Total driver packages:      1
+Exported driver packages:   1
+SHOT window Driver package True
+SHOT window Remove driver question True
+PASS driver package is removed
+SHOT window Driver removed True
+SHOT window Add drivers True
+SHOT window Add drivers question True
+  heading: The drivers were added
+SHOT window Drivers added True
+PASS driver package is back
+  not found: Ports (COM & LPT)
+  not found: Communications Port (COM2)
+  not found: Communications Port (COM1)
+  not found: Communications Port (COM3)
+  not found: Microsoft Virtual Disk
+  cannot select
+SHOT window Dark theme True
+SHOT window Narrow window True
+PASS app is still running
+FAILS 0
+PASS change passes with the installed app
+--- first, portable app
+screen: 1600x1200 -> 0
+PASS window opens and shows the tree
+opened after 3 s
+SHOT window Start True
+SHOT window Device tree True
+  not found: Microsoft Hyper-V Network Adapter
+SHOT window Device general True
+FAILS 0
+PASS portable app opens under another name
+PASS portable app is for arm64
+PASS installs again over itself
+PASS uninstalls without leaving anything in Program Files
+PASS and is gone from the Start menu and Installed apps
+screen: 1600x1200 -> 0
+SHOT window Installer True
+INSTALLER FAILS 0
