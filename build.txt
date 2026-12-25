@@ -1,0 +1,5 @@
+  Determining projects to restore...
+  Restored D:\a\modern-device-manager\modern-device-manager\src\ModernDeviceManager\ModernDeviceManager.csproj (in 25.88 sec).
+  ModernDeviceManager -> D:\a\modern-device-manager\modern-device-manager\src\ModernDeviceManager\bin\Release\net10.0-windows10.0.26100.0\win-arm64\ModernDeviceManager.dll
+C:\Program Files\dotnet\sdk\11.0.101\Sdks\Microsoft.NET.Sdk\targets\Microsoft.NET.Publish.targets(1345,5): warning NETSDK1244: 'IncludeAllContentForSelfExtract' enables a legacy compatibility mode that extracts all managed assemblies to disk at startup. Prefer the default in-memory single-file behavior by removing the 'IncludeAllContentForSelfExtract' property from your project. [D:\a\modern-device-manager\modern-device-manager\src\ModernDeviceManager\ModernDeviceManager.csproj]
+  ModernDeviceManager -> D:\a\modern-device-manager\modern-device-manager\artifacts\app\

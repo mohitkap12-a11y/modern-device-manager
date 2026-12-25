@@ -1,0 +1,34 @@
+screen: 1600x1200 -> 0
+Microsoft Windows 11 Enterprise 10.0.26200.0
+scale to 200: 0 r=0 min=0 cur=4 max=4 recommended 100 now 200 most 200
+test card: CM_PROB_DISABLED
+SNAP light 01 Start page 2354x1597 dpi 192
+SNAP light 02 General 2354x1597 dpi 192
+SNAP light 03 Driver 2354x1597 dpi 192
+SNAP light 04 Details 2354x1597 dpi 192
+SNAP light 05 Events 2354x1597 dpi 192
+SNAP light 06 Update driver 1314x1197 dpi 192
+SNAP light 07 Driver picker 1314x1197 dpi 192
+SNAP light 08 Properties window 1274x1437 dpi 192
+SNAP light 09 Search 2354x1597 dpi 192
+SNAP light 10 Devices by connection 2354x1597 dpi 192
+SNAP light 11 Devices by driver 2354x1597 dpi 192
+SNAP light 13 Disabled device 2354x1597 dpi 192
+SNAP light 12 Disable question 2354x1597 dpi 192
+REC search 60
+REC theme 54
+SNAP dark 01 Start page 2354x1597 dpi 192
+SNAP dark 02 General 2354x1597 dpi 192
+SNAP dark 03 Driver 2354x1597 dpi 192
+SNAP dark 04 Details 2354x1597 dpi 192
+SNAP dark 05 Events 2354x1597 dpi 192
+SNAP dark 06 Update driver 1314x1197 dpi 192
+SNAP dark 07 Driver picker 1314x1197 dpi 192
+SNAP dark 08 Properties window 1274x1437 dpi 192
+SNAP dark 09 Search 2354x1597 dpi 192
+SNAP dark 10 Devices by connection 2354x1597 dpi 192
+SNAP dark 11 Devices by driver 2354x1597 dpi 192
+SNAP dark 13 Disabled device 2354x1597 dpi 192
+SNAP dark 12 Disable question 2354x1597 dpi 192
+REC search 60
+REC theme 51
