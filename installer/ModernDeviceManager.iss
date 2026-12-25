@@ -11,7 +11,7 @@
 #define Repo "https://github.com/mohitkap12-a11y/modern-device-manager"
 
 [Setup]
-AppId={{7C0B7C52-6C0E-4F0B-9E0D-2B1B7B7C5A41}
+AppId={{90C5A0F9-09B2-4704-99EA-8C12E825AB0F}
 AppName=Modern Device Manager
 AppVersion={#Version}
 AppVerName=Modern Device Manager {#Version}
@@ -45,10 +45,6 @@ OutputBaseFilename=ModernDeviceManager-{#Version}-{#Arch}-setup
 
 [Tasks]
 Name: desktopicon; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-
-[InstallDelete]
-; An update must not leave files of the version before it behind.
-Type: filesandordirs; Name: "{app}\*"
 
 [Files]
 Source: "{#Files}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

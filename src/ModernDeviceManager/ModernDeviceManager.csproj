@@ -45,4 +45,11 @@
     <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\app.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- Windows looks for the app's resources under the name of the exe, or in resources.pri. Without the second one, the app stops working when somebody renames its exe. -->
+  <Target Name="AddResourcesPri" AfterTargets="ComputeResolvedFilesToPublishList">
+    <Error Condition="!Exists('$(OutDir)$(AssemblyName).pri')" Text="$(OutDir)$(AssemblyName).pri was not built." />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(OutDir)$(AssemblyName).pri" RelativePath="resources.pri" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

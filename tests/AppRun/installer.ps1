@@ -2,7 +2,7 @@
 param($Files, $Arch, $Version, $Out, [switch]$Full)
 $bad = 0; $setup = (Resolve-Path "$Files/ModernDeviceManager-$Version-$Arch-setup.exe").Path; $one = (Resolve-Path "$Files/ModernDeviceManager-$Version-$Arch-portable.exe").Path
 $dir = "$env:ProgramFiles\Modern Device Manager"; $exe = "$dir\ModernDeviceManager.exe"; $link = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Modern Device Manager.lnk"
-$key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{7C0B7C52-6C0E-4F0B-9E0D-2B1B7B7C5A41}_is1'
+$key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{90C5A0F9-09B2-4704-99EA-8C12E825AB0F}_is1'
 New-Item -ItemType Directory -Force $Out | Out-Null; $Out = (Resolve-Path $Out).Path
 function Say($name, [bool]$ok) { if ($ok) { Write-Host "PASS $name" } else { Write-Host "FAIL $name"; Write-Output "::error::$name" | Out-Host; $script:bad++ } }
 function Cpu($path) { $b = [IO.File]::ReadAllBytes($path); switch ([BitConverter]::ToUInt16($b, [BitConverter]::ToInt32($b, 60) + 4)) { 0x8664 { 'x64' } 0xAA64 { 'arm64' } default { "$_" } } }
@@ -17,10 +17,10 @@ $u = Get-ItemProperty $key -ErrorAction SilentlyContinue; Say "Installed apps li
 
 $runs = if ($Full) { 'first', 'all', 'change' } else { , 'first' }
 foreach ($r in $runs) { Write-Host "--- $r, installed app"; & "$PSScriptRoot/$r.ps1" -Exe $exe -Out "$Out/$r"; Say "$r passes with the installed app" ($LASTEXITCODE -eq 0) }
-Write-Host '--- first, portable app'; & "$PSScriptRoot/first.ps1" -Exe $one -Out "$Out/portable"; Say 'portable app opens' ($LASTEXITCODE -eq 0); Say "portable app is for $Arch" ((Cpu $one) -eq $Arch)
+Write-Host '--- first, portable app'; & "$PSScriptRoot/first.ps1" -Exe $one -Out "$Out/portable"; Say 'portable app opens under another name' ($LASTEXITCODE -eq 0); Say "portable app is for $Arch" ((Cpu $one) -eq $Arch)
 
 if ($Full) { $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait; Say 'installs again over itself' ($p.ExitCode -eq 0 -and (Test-Path $exe)) }
 $p = Start-Process ($u.UninstallString.Trim('"')) '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru -Wait; for ($k = 0; $k -lt 30 -and (Test-Path $dir); $k++) { Start-Sleep 1 }
-Say 'uninstalls without leaving anything in Program Files' (-not (Test-Path $dir)); Say 'and is gone from the Start menu and Installed apps' (-not (Test-Path $link) -and -not (Test-Path $key))
+Say 'uninstalls without leaving anything in Program Files' (-not (Test-Path $dir)); Get-ChildItem $dir -Recurse -ErrorAction SilentlyContinue | Select-Object -First 10 | ForEach-Object { "  left: $($_.FullName)" } | Out-Host; Say 'and is gone from the Start menu and Installed apps' (-not (Test-Path $link) -and -not (Test-Path $key))
 if ($Full) { $p = Start-Process $setup -PassThru; Start-Sleep 6; . "$PSScriptRoot/lib.ps1"; $script:P = Get-Process | Where-Object { $_.MainWindowTitle -like 'Setup - Modern*' } | Select-Object -First 1; if ($script:P) { $script:N = 90; ShotWindow 'Installer'; $script:P | Stop-Process -Force } }
 Write-Host "INSTALLER FAILS $bad"; exit $bad
