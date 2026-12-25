@@ -63,8 +63,7 @@ $script:P = Start-Process $Exe -PassThru; $null = Id 'DeviceTree' 60; $null = Ro
 # a disabled device: Microsoft's test network card, added for this
 Press (Id 'MoreButton'); Press (Id 'LegacyButton'); Start-Sleep 2; Press (Id 'LegacyList'); Start-Sleep 1; Pick (Named 'Network adapters' $CT::ListItem 4); Press (Id 'StepNext'); for ($k = 0; $k -lt 60 -and -not (Id 'DriverList' 1).FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::ListItem)); $k++) { Start-Sleep 1 }
         SetText2 'KM-TEST'; Start-Sleep 1; Pick ((Id 'DriverList').FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::ListItem))); Press (Id 'StepNext'); Start-Sleep 1; Press (Id 'PrimaryButton' 6); $null = Named 'The hardware was installed' $null 90; Press (Named 'Close' $CT::Button); Start-Sleep 3
-for ($k = 0; $k -lt 10; $k++) { Open (Row 'Network adapters'); Pick ((Id 'DeviceTree').FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::TreeItem)) | Where-Object { $_.Current.Name -like '*KM-TEST*' } | Select-Object -First 1); Start-Sleep 2; if (Id 'ToggleButton' 1) { break } }
-Press (Id 'ToggleButton'); Start-Sleep 2; Press (Id 'PrimaryButton' 6); Start-Sleep 6; Write-Host "test card: $((Get-PnpDevice -FriendlyName '*KM-TEST*').Problem)"; $P | Stop-Process; Start-Sleep 1
+Get-PnpDevice -FriendlyName '*KM-TEST*' | Disable-PnpDevice -Confirm:$false; Start-Sleep 3; Write-Host "test card: $((Get-PnpDevice -FriendlyName '*KM-TEST*').Problem)"; $P | Stop-Process; Start-Sleep 1
 
 foreach ($mode in 'light', 'dark') {
     Theme ($mode -eq 'light'); $script:P = Start-Process $Exe -PassThru; $null = Id 'DeviceTree' 60; $null = Row 'Network adapters' 40; Start-Sleep 3; $main = Main; Big $main 2376 1608
