@@ -1,0 +1,33 @@
+{
+  "tag": "v1.0.0",
+  "notes": "https://github.com/mohitkap12-a11y/modern-device-manager/releases/tag/v1.0.0",
+  "published": "2026-12-25T06:56:12Z",
+  "files": [
+    {
+      "name": "ModernDeviceManager-1.0.0-arm64-portable.exe",
+      "size": 71014627,
+      "url": "https://github.com/mohitkap12-a11y/modern-device-manager/releases/download/v1.0.0/ModernDeviceManager-1.0.0-arm64-portable.exe"
+    },
+    {
+      "name": "ModernDeviceManager-1.0.0-arm64-setup.exe",
+      "size": 45596100,
+      "url": "https://github.com/mohitkap12-a11y/modern-device-manager/releases/download/v1.0.0/ModernDeviceManager-1.0.0-arm64-setup.exe"
+    },
+    {
+      "name": "ModernDeviceManager-1.0.0-x64-portable.exe",
+      "size": 71761872,
+      "url": "https://github.com/mohitkap12-a11y/modern-device-manager/releases/download/v1.0.0/ModernDeviceManager-1.0.0-x64-portable.exe"
+    },
+    {
+      "name": "ModernDeviceManager-1.0.0-x64-setup.exe",
+      "size": 47810389,
+      "url": "https://github.com/mohitkap12-a11y/modern-device-manager/releases/download/v1.0.0/ModernDeviceManager-1.0.0-x64-setup.exe"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 434,
+      "url": "https://github.com/mohitkap12-a11y/modern-device-manager/releases/download/v1.0.0/SHA256SUMS.txt"
+    }
+  ],
+  "sums": "bd1d93357a78cccd8598e8d9053fd65c8457957b8c6613e2678e8ec2c5eae752  ModernDeviceManager-1.0.0-arm64-portable.exe\nfafe705d716da7c269e9e9fc7f45d7b225bb400a329ea57ff2c7b380096dec59  ModernDeviceManager-1.0.0-arm64-setup.exe\n82734e01944d9e351935053d3c11346ca270be7c350c704d67176330627234b6  ModernDeviceManager-1.0.0-x64-portable.exe\n847462373c613ae0540d4b5379d243dc3b27289b67f3032744f0bfa6ccaf6df9  ModernDeviceManager-1.0.0-x64-setup.exe\n"
+}

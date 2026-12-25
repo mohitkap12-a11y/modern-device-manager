@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern Device Manager for Windows 10 and 11</title>
+<meta name="description" content="A free device manager for Windows 10 and 11. Find a device, see what's wrong with it, and update, roll back or remove its driver.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181d" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="{{url}}">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Modern Device Manager">
+<meta property="og:description" content="Every device in your PC, in one clear window. For Windows 10 and 11.">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{url}}img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A desk with a monitor showing Modern Device Manager">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/selawik-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?{{hash:style.css}}">
+<script src="site.js?{{hash:site.js}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="name" href="#top"><img src="icon.svg" width="24" height="24" alt="">Modern Device Manager</a>
+    <nav class="links" aria-label="On this page">
+      <a href="#features">Features</a>
+      <a href="#light-and-dark">Light and dark</a>
+      <a href="#first-run">First run</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <a class="links code" href="https://github.com/{{repo}}">Source code</a>
+    <a class="btn small" href="#download">Download</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 4.5h16v1H2zm0 5h16v1H2zm0 5h16v1H2z"/></svg></button>
+    <div id="menu" popover>
+      <nav aria-label="Menu">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#first-run">First run</a>
+        <a href="#questions">Questions</a>
+        <a href="https://github.com/{{repo}}">Source code</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  {{hero}}
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Every device in your PC, in one clear window</h1>
+      <p class="lead">Modern Device Manager does the job of the Device Manager that comes with Windows. Find a device, see what’s wrong with it and sort out its driver.</p>
+      <div class="actions">
+        <a class="btn" id="get" href="{{x64.setup.url}}" data-get="x64.setup">Download for Windows</a>
+        <a class="more" href="#features" id="second">See what it does</a>
+      </div>
+      <p class="fine" id="get-note"><span id="get-line">Free. Version {{version}} for Intel and AMD PCs, {{x64.setup.size}}.</span> <a href="#download">ARM and portable versions</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="intro wrap" id="features">
+  <h2>What you open Device Manager for, made easier to read</h2>
+  <p>It reads your hardware through the same Windows interfaces, so devices, drivers and error codes mean what they always have. The tree and the details share one window, and the actions for a device sit right above it.</p>
+</section>
+
+<div class="splits wrap">
+  <section class="split">
+    {{tile:search:The search box with a maker’s name typed in. The tree shows only that maker’s webcam and headset.}}
+    <div>
+      <h2>Find a device as you type</h2>
+      <p>Type part of a name, a driver or a hardware ID and the tree narrows to what matches. Select a result and its details open beside it.</p>
+    </div>
+  </section>
+  <section class="split flip">
+    {{tile:problem:The start page listing two devices that need attention, each with the reason and a code.}}
+    <div>
+      <h2>See what needs attention</h2>
+      <p>The start page lists every device with a problem and the reason, with the code Windows gives it. Code 28 means the driver is missing. Code 43 means the device reported a fault.</p>
+    </div>
+  </section>
+  <section class="split">
+    {{tile:driver:The Driver tab of a headset, with buttons to update, roll back, disable and uninstall.}}
+    <div>
+      <h2>Change a driver, or change it back</h2>
+      <p>Update, roll back, disable and uninstall sit together on one tab, each with a line on what it does. You get the same warnings as in Windows before anything changes.</p>
+    </div>
+  </section>
+  <section class="split flip">
+    {{tile:conn:The view menu open on Devices by connection, above a tree that follows a webcam back to its USB hub.}}
+    <div>
+      <h2>Switch between eight views</h2>
+      <p>By type gives you the usual list. By connection shows which hub a webcam hangs from. Six more arrange your devices, drivers and resources, and hidden devices are one menu away.</p>
+    </div>
+  </section>
+</div>
+
+<section class="band" id="live">
+  {{band}}
+  <div class="wrap">
+    <div class="band-text">
+      <h2>Plug something in and watch it appear</h2>
+      <p>The tree follows devices as they come and go, with no need to refresh.</p>
+    </div>
+  </div>
+</section>
+
+<section class="theme wrap" id="light-and-dark">
+  <h2>Light or dark, with Windows</h2>
+  <p>The app follows your Windows setting, even while it’s open.</p>
+  <fieldset class="seg">
+    <legend class="sr">Show the app in</legend>
+    <input type="radio" name="look" id="look-light" checked><label for="look-light"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 2.5v2M10 15.500v2M2.500 10h2M15.500 10h2M4.700 4.700l1.400 1.400M13.900 13.900l1.400 1.400M15.300 4.700l-1.400 1.400M6.100 13.900l-1.400 1.400M13.500 10a3.500 3.500 0 1 1-7 0 3.500 3.500 0 0 1 7 0Z"/></svg>Light</label>
+    <input type="radio" name="look" id="look-dark"><label for="look-dark"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M16.500 12.200A7 7 0 0 1 7.800 3.500a7 7 0 1 0 8.700 8.700Z"/></svg>Dark</label>
+  </fieldset>
+  <div class="stage">
+    {{window}}
+  </div>
+</section>
+
+<section class="trio wrap" id="more">
+  <h2>More control when you need it</h2>
+  <ul>
+    <li>{{card:find:Two choices, search automatically for drivers or browse this computer.}}<h3>Let Windows look, or look yourself</h3><p>Get a driver from Windows Update, from a folder or from an INF file.</p></li>
+    <li>{{card:pick:A searchable list of network adapter drivers with version, date and signature.}}<h3>Pick the exact driver</h3><p>Search the full list by maker or model, with version, date and signature on every line.</p></li>
+    <li>{{card:own:The properties of a webcam in a window of its own.}}<h3>Open a device in its own window</h3><p>Keep General, Driver, Details, Events, Resources and Power in view while you work on something else.</p></li>
+  </ul>
+</section>
+
+{{film}}
+
+<section class="get" id="download">
+  <div class="wrap">
+    <h2>Download Modern Device Manager</h2>
+    <p class="sub">Version {{version}}, released {{date}}. <a href="{{notes}}">Read the release notes</a></p>
+    <div class="cards">
+      <div class="card" data-arch="x64">
+        <p class="this" hidden>Matches this PC</p>
+        <h3>Most PCs</h3>
+        <p>64-bit Intel or AMD (x64)</p>
+        <a class="btn" href="{{x64.setup.url}}" data-get="x64.setup">Download installer for x64</a>
+        <p class="fine">{{x64.setup.size}}. Or take the <a href="{{x64.portable.url}}" data-get="x64.portable">portable app for x64</a>, one file that runs without installing, {{x64.portable.size}}.</p>
+      </div>
+      <div class="card" data-arch="arm64" data-line="Free. Version {{version}} for ARM PCs, {{arm64.setup.size}}.">
+        <p class="this" hidden>Matches this PC</p>
+        <h3>ARM PCs</h3>
+        <p>Snapdragon and other ARM64 processors</p>
+        <a class="btn" href="{{arm64.setup.url}}" data-get="arm64.setup">Download installer for ARM64</a>
+        <p class="fine">{{arm64.setup.size}}. Or take the <a href="{{arm64.portable.url}}" data-get="arm64.portable">portable app for ARM64</a>, one file that runs without installing, {{arm64.portable.size}}.</p>
+      </div>
+    </div>
+    <dl class="needs">
+      <div><dt>Which one do I have?</dt><dd>Open <b>Settings &gt; System &gt; About</b> and read <b>System type</b>. The wrong one won’t install.</dd></div>
+      <div><dt>What it runs on</dt><dd>Windows 11, or Windows 10 version 2004 or newer. Nothing else to install first.</dd></div>
+      <div><dt>What it costs</dt><dd>Nothing. There is no account, no trial and no paid version.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="first wrap" id="first-run">
+  <div>
+    <h2>Windows will ask before the first run</h2>
+    <p>These files aren’t signed with a publisher’s certificate, so Windows can’t tell who made them and shows a warning titled “Windows protected your PC”. Here is how to go on if you trust the download.</p>
+  </div>
+  <ol class="steps">
+    <li><h3>Select More info</h3><p>The file name appears, with “Unknown publisher”.</p></li>
+    <li><h3>Check the name, then Run anyway</h3><p>It starts with <span class="mono">ModernDeviceManager-{{version}}</span>.</p></li>
+    <li><h3>Select Yes</h3><p>Windows asks for permission to make changes, and the installer starts.</p></li>
+  </ol>
+  <details class="sum">
+    <summary>Check a download before you open it</summary>
+    <div>
+      <p>Open PowerShell in your Downloads folder and run this. The result should match the SHA-256 listed for your file.</p>
+      <div class="cmd"><code id="cmd">Get-FileHash .\{{x64.setup.name}}</code><button type="button" class="copy" data-copy="cmd">Copy</button></div>
+      <dl>{{sums}}</dl>
+    </div>
+  </details>
+</section>
+
+<section class="faq wrap" id="questions">
+  <h2>Questions</h2>
+  <div>
+    <details><summary>Does it replace the Device Manager in Windows?</summary><div><p>No. It’s an app of its own, and the built-in one stays where it is. Both work on the same devices, so a change in one shows in the other.</p></div></details>
+    <details><summary>Do I need administrator rights?</summary><div><p>You need them to change devices and drivers, and the app asks for them if your account has them. Without them it shows your devices and changes nothing.</p></div></details>
+    <details><summary>What does it leave to Windows?</summary><div><p>Pages that a driver brings itself, such as Advanced or Port Settings, open in the classic window they were made for. So do manual resource settings on older devices. Customizing the management console isn’t included.</p></div></details>
+    <details><summary>What hasn’t been tested yet?</summary><div><p>In version 1.0.0 that’s the Power tab, installing a driver that comes from Windows Update, the prompt to restart, and accounts without administrator rights. The <a href="{{notes}}">release notes</a> have the latest.</p></div></details>
+    <details><summary>Does it send anything about my PC?</summary><div><p>The app has no account, ads or analytics. When you ask it to search for a driver, Windows Update does the search. This page has no analytics either.</p></div></details>
+    <details><summary>How do I remove it?</summary><div><p>If you used the installer, open <b>Settings &gt; Apps &gt; Installed apps</b> and uninstall it there. If you took the portable app, delete the file.</p></div></details>
+    <details><summary>Where do I report a problem?</summary><div><p>Open an issue on <a href="https://github.com/{{repo}}/issues">GitHub</a> with your Windows version and the device it happened with.</p></div></details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <p class="name"><img src="icon.svg" width="24" height="24" alt="">Modern Device Manager</p>
+      <nav aria-label="Project">
+        <a href="https://github.com/{{repo}}">Source code</a>
+        <a href="{{notes}}">Release notes</a>
+        <a href="https://github.com/{{repo}}/releases">All versions</a>
+        <a href="https://github.com/{{repo}}/issues">Report a problem</a>
+      </nav>
+    </div>
+    <p>An independent app, made and published by <a href="https://github.com/{{owner}}">{{owner}}</a>. It is not part of Windows. Windows is a trademark of its owner.</p>
+    <p>Screens on this page are simulated or cropped and show sample devices. Type: Selawik, <a href="fonts/LICENSE.txt">SIL Open Font License</a>.</p>
+  </div>
+</footer>
+
+<dialog id="after" aria-labelledby="after-h">
+  <h2 id="after-h">Your download has started</h2>
+  <p>When you open <span class="mono" id="after-file"></span>, Windows shows a warning because the file isn’t signed.</p>
+  <ol>
+    <li>Select <b>More info</b>.</li>
+    <li>Check that the name matches, then select <b>Run anyway</b>.</li>
+    <li>Select <b>Yes</b> when Windows asks for permission.</li>
+  </ol>
+  <p class="fine">Nothing downloading? <a id="after-again" href="#download">Try again</a></p>
+  <form method="dialog"><button class="btn" autofocus>Close</button></form>
+</dialog>
+</body>
+</html>

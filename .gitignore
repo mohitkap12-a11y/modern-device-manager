@@ -4,3 +4,4 @@ out/
 artifacts/
 *.user
 .vs/
+_site/
