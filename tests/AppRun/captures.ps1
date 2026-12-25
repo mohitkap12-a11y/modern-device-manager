@@ -59,6 +59,12 @@ function SetText2($text) { $e = Named 'Find a driver'; $x = Pattern $e ([System.
 function SetText($id, $text) { (Pattern (Edit $id) ([System.Windows.Automation.ValuePattern]::Pattern)).SetValue($text) }
 $env:_CLUSTER_NETWORK_NAME_ = 'My PC'
 
+$script:P = Start-Process $Exe -PassThru; $null = Id 'DeviceTree' 60; $null = Row 'Network adapters' 40; Start-Sleep 3
+# a disabled device: Microsoft's test network card, added for this
+Press (Id 'MoreButton'); Press (Id 'LegacyButton'); Start-Sleep 2; Press (Id 'LegacyList'); Start-Sleep 1; Pick (Named 'Network adapters' $CT::ListItem 4); Press (Id 'StepNext'); for ($k = 0; $k -lt 60 -and -not (Id 'DriverList' 1).FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::ListItem)); $k++) { Start-Sleep 1 }
+        SetText2 'KM-TEST'; Start-Sleep 1; Pick ((Id 'DriverList').FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::ListItem))); Press (Id 'StepNext'); Start-Sleep 1; Press (Id 'PrimaryButton' 6); $null = Named 'The hardware was installed' $null 90; Press (Named 'Close' $CT::Button); Start-Sleep 3
+Open (Row 'Network adapters'); Pick ((Id 'DeviceTree').FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::TreeItem)) | Where-Object { $_.Current.Name -like '*KM-TEST*' } | Select-Object -First 1); Start-Sleep 1; Press (Id 'ToggleButton'); Start-Sleep 2; Press (Id 'PrimaryButton' 6); Start-Sleep 6; $P | Stop-Process; Start-Sleep 1
+
 foreach ($mode in 'light', 'dark') {
     Theme ($mode -eq 'light'); $script:P = Start-Process $Exe -PassThru; $null = Id 'DeviceTree' 60; $null = Row 'Network adapters' 40; Start-Sleep 3; $main = Main; Big $main 2376 1608
     Snap $main "$mode 01 Start page"
@@ -69,16 +75,12 @@ foreach ($mode in 'light', 'dark') {
     Press (Id 'MoreButton'); Press (Id 'PropertiesButton'); Start-Sleep 3; $pw = Wins | Where-Object { $_.Current.Name -like '*properties' } | Select-Object -First 1; Big $pw 1296 1448; Snap $pw "$mode 08 Properties window"; CloseWin $pw
     foreach ($q in 'virtual') { SetText 'SearchBox' $q; Start-Sleep 2; Snap $main "$mode 09 Search"; SetText 'SearchBox' ''; Start-Sleep 2 }
     View 'DevicesByConnection'; Snap $main "$mode 10 Devices by connection"; View 'DevicesByDriver'; Snap $main "$mode 11 Devices by driver"; View 'DevicesByType'
-    # a disabled device: Microsoft's test network card, added for this
-    if ($mode -eq 'light') { Press (Id 'MoreButton'); Press (Id 'LegacyButton'); Start-Sleep 2; Press (Id 'LegacyList'); Start-Sleep 1; Pick (Named 'Network adapters' $CT::ListItem 4); Press (Id 'StepNext'); for ($k = 0; $k -lt 60 -and -not (Id 'DriverList' 1).FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::ListItem)); $k++) { Start-Sleep 1 }
-        SetText2 'KM-TEST'; Start-Sleep 1; Pick ((Id 'DriverList').FindFirst($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::ListItem))); Press (Id 'StepNext'); Start-Sleep 1; Press (Id 'PrimaryButton' 6); $null = Named 'The hardware was installed' $null 90; Press (Named 'Close' $CT::Button); Start-Sleep 3 }
-    Open (Row 'Network adapters'); Pick (Row 'Microsoft KM-TEST Loopback Adapter*' 1); $km = (Id 'DeviceTree').FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::TreeItem)) | Where-Object { $_.Current.Name -like '*KM-TEST*' } | Select-Object -First 1; Pick $km; Start-Sleep 1
-    if ($mode -eq 'light') { Press (Id 'ToggleButton'); Start-Sleep 2; Snap $main "$mode 12 Disable question"; Press (Id 'PrimaryButton' 6); Start-Sleep 6 }
-    Snap $main "$mode 13 Disabled device"
+    Open (Row 'Network adapters'); $km = (Id 'DeviceTree').FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::TreeItem)) | Where-Object { $_.Current.Name -like '*KM-TEST*' } | Select-Object -First 1; Pick $km; Start-Sleep 1
+    Snap $main "$mode 13 Disabled device"; Press (Id 'ToggleButton'); Start-Sleep 6; Press (Id 'ToggleButton'); Start-Sleep 2; Snap $main "$mode 12 Disable question"; Press (Id 'PrimaryButton' 6); Start-Sleep 6
     $dev = (Id 'DeviceTree').FindAll($S::Subtree, (New-Object System.Windows.Automation.PropertyCondition $A::ControlTypeProperty, $CT::TreeItem)) | Where-Object { $_.Current.Name -like '*Hyper-V Network Adapter*' } | Select-Object -First 1; Pick $dev; Start-Sleep 1
     # recordings
     [Rec2]::Start((Hw $main), 60); Start-Sleep -Milliseconds 400; $text = ''; foreach ($c in 'network'.ToCharArray()) { $text += $c; SetText 'SearchBox' $text; Start-Sleep -Milliseconds 260 }; Start-Sleep 1; Write-Host "REC search $([Rec2]::Stop("$Out/rec $mode search"))"; SetText 'SearchBox' ''; Start-Sleep 2
-    if ($mode -eq 'light') { [Rec2]::Start((Hw $main), 60); Start-Sleep -Milliseconds 500; $k2 = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Set-ItemProperty $k2 AppsUseLightTheme 0; Set-ItemProperty $k2 SystemUsesLightTheme 0; [Tell]::Theme(); Start-Sleep 2; Write-Host "REC theme $([Rec2]::Stop("$Out/rec theme switch"))" }
+    if ($true) { $to = [int]($mode -eq 'dark'); [Rec2]::Start((Hw $main), 60); Start-Sleep -Milliseconds 500; $k2 = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Set-ItemProperty $k2 AppsUseLightTheme $to; Set-ItemProperty $k2 SystemUsesLightTheme $to; [Tell]::Theme(); Start-Sleep 2; Write-Host "REC theme $([Rec2]::Stop("$Out/rec $mode theme switch"))" }
     $P | Stop-Process; Start-Sleep 1
 }
 exit 0
