@@ -14,9 +14,10 @@ public sealed record DriverPackage(string Inf, string OriginalName, Guid ClassGu
 public sealed record DriverChoice(string Description, string Manufacturer, string Provider, DateTime? Date, string Version, string InfPath, string Section, bool Signed, bool Installed, uint Rank)
 {
     public string Text => $"{Description} Version: {Version} [{Date?.ToShortDateString() ?? "no date"}]";
+    public override string ToString() => $"{Description}, {Manufacturer}, version {Version}{(Installed ? ", in use now" : "")}";
 }
 
-public sealed record DriverFile(string Path, string Provider, string Version, string Copyright);
+public sealed record DriverFile(string Path, string Provider, string Version, string Copyright) { public override string ToString() => Path; }
 
 public static unsafe class Drivers
 {

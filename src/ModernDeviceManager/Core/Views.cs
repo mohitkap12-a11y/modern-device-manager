@@ -11,6 +11,7 @@ public sealed class Item
     /// <summary>The class whose icon to show when there is no device.</summary>
     public Guid IconClass; public string? Glyph;
     public List<Item> Children { get; } = [];
+    public override string ToString() => Text;
     public bool Expand, Dim; public Badge Badge;
     public override string ToString() => Text;
     public IEnumerable<Item> Walk() => Children.SelectMany(c => c.Walk()).Prepend(this);

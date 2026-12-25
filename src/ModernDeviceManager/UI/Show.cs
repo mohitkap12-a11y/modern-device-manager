@@ -5,7 +5,8 @@ using ModernDeviceManager.Core;
 namespace ModernDeviceManager.UI;
 
 /// <summary>One label and value on a card.</summary>
-public sealed record Row(string Label, string Value);
+/// <summary>In all of these lists, ToString is what a screen reader says for the row.</summary>
+public sealed record Row(string Label, string Value) { public override string ToString() => $"{Label}: {Value}"; }
 
 /// <summary>Small functions the XAML binds to.</summary>
 public static class Show

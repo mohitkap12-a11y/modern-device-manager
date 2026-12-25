@@ -41,7 +41,7 @@ static class Actions
 
     public static async Task RemoveDriverAsync(MainWindow w, DriverPackage p, List<Device> all)
     {
-        var users = all.Where(d => p.Inf.Equals(d.Inf, StringComparison.OrdinalIgnoreCase)).ToList(); var off = new CheckBox { Content = new TextBlock { Text = "Remove it from the devices that use it", TextWrapping = TextWrapping.Wrap } };
+        var users = all.Where(d => p.Inf.Equals(d.Inf, StringComparison.OrdinalIgnoreCase)).ToList(); var off = new CheckBox { Content = new TextBlock { Text = "Remove it from the devices that use it", TextWrapping = TextWrapping.Wrap } }; Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(off, "FromDevices");
         var body = new StackPanel { Spacing = 12, Children = { new TextBlock { TextWrapping = TextWrapping.Wrap, Text = $"This deletes {p.OriginalName} ({p.Inf}) from Windows." + (users.Count == 0 ? " No device uses it." : $"\r\n\r\nUsed by: {string.Join(", ", users.Take(6).Select(u => u.Name))}{(users.Count > 6 ? $" and {users.Count - 6} more" : "")}. Those devices move to another driver if there is one, or stop working.") } } };
         if (users.Count > 0) body.Children.Add(off);
         if (await w.ShowAsync(new ContentDialog { Title = "Remove this driver?", Content = body, PrimaryButtonText = "Remove", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close }) != ContentDialogResult.Primary) return;

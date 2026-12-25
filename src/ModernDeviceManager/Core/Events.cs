@@ -1,7 +1,7 @@
 using System.Diagnostics.Eventing.Reader;
 namespace ModernDeviceManager.Core;
 
-public sealed record DeviceEvent(DateTime Time, string Title, string Text);
+public sealed record DeviceEvent(DateTime Time, string Title, string Text) { public override string ToString() => $"{Title}, {Time:g}"; }
 
 public static class Events
 {
