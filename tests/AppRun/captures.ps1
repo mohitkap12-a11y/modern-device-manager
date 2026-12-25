@@ -1,5 +1,6 @@
 # High-resolution pictures of the real app for a video. For throwaway machines only.
 param($Exe, $Out)
+trap { Write-Host "ERROR $_ $($_.InvocationInfo.PositionMessage)"; exit 1 }
 New-Item -ItemType Directory -Force $Out | Out-Null; $Out = (Resolve-Path $Out).Path
 . "$PSScriptRoot/lib.ps1"
 Add-Type @'
@@ -27,7 +28,8 @@ public static class Dpi2 {
   public static int To(int pct) { var g = new Get(); g.h = H(-3, Marshal.SizeOf(typeof(Get))); int r = DisplayConfigGetDeviceInfo(ref g); if (r != 0) return r; var s = new Set(); s.h = H(-4, Marshal.SizeOf(typeof(Set))); s.rel = Array.IndexOf(S, pct) + g.min; return DisplayConfigSetDeviceInfo(ref s); }
 }
 '@
-Add-Type -ReferencedAssemblies System.Drawing.Common, System.Drawing.Primitives, System.Collections, System.Threading.Thread, System.Runtime.InteropServices, System.Diagnostics.Process, System.Linq, System.Threading, Microsoft.Win32.Primitives @'
+$refs = @((Get-ChildItem "$PSHOME/ref/*.dll").FullName) + @([AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.Location -and $_.GetName().Name -match '^System\.Drawing\.Common$|^System\.Private\.Windows' } | ForEach-Object Location)
+Add-Type -ReferencedAssemblies $refs @'
 using System; using System.Collections.Generic; using System.Drawing; using System.Diagnostics; using System.Runtime.InteropServices; using System.Threading;
 public static class Rec2 {
   [StructLayout(LayoutKind.Sequential)] public struct R { public int l, t, r, b; }
