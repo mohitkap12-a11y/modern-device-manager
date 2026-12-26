@@ -64,3 +64,7 @@ Use `win-arm64` for ARM PCs. The installers are made with Inno Setup from `insta
 The *Release* workflow builds both processors, installs, uses and uninstalls each installer on a real Windows machine, and publishes only if that works. Run it by hand to try everything without publishing.
 
 The *Windows run* workflow runs one test script on GitHub's machines and saves pictures of the app to the `output-` branches.
+
+## License
+
+[MIT](LICENSE). The parts of .NET and the Windows App SDK that come with the app have [their own terms](THIRD-PARTY-NOTICES.md). To report a security problem, see [SECURITY.md](SECURITY.md).
